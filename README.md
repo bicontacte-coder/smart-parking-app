@@ -1,17 +1,51 @@
-# smart_parking_app
+# Smart Parking App
 
-A new Flutter project.
+## Présentation du projet
 
-## Getting Started
+Application mobile de gestion des parkings intelligents.
 
-This project is a starting point for a Flutter application.
+Groupe 6 - Développement Mobile S5.
 
-A few resources to get you started if this is your first Flutter project:
+## Fonctionnalités principales
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+- Affichage des places libres en temps réel.
+- Réservation des places de parking.
+- Paiement simulé.
+- Guidage vers les parkings.
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+## Technologies utilisées
+
+- Flutter
+- Dart
+- flutter_map
+- latlong2
+- web_socket_channel
+
+## Architecture du projet
+
+```text
+lib/
+├── core/
+│   ├── constants/
+│   └── theme/
+├── data/
+│   ├── models/
+│   ├── repositories/
+│   └── services/
+├── domain/
+│   ├── entities/
+│   └── repositories/
+├── presentation/
+│   ├── screens/
+│   └── widgets/
+└── main.dart
+```
+
+## Installation du projet
+
+```bash
+git clone https://github.com/bicontacte-coder/smart-parking-app.git
+cd smart-parking-app
+flutter pub get
+flutter run
+```
