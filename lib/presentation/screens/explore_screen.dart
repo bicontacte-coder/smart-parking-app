@@ -16,7 +16,8 @@ class _ExploreScreenState extends State<ExploreScreen> {
   LatLng? userPosition;
   Parking? selectedParking;
   MapController mapController = MapController();
-  List<Parking> parkings = [
+
+List<Parking> parkings = [
   Parking(
     name: 'Parking de la Gare',
     address: 'Boulevard Zerktouni, Oujda',
@@ -38,6 +39,8 @@ class _ExploreScreenState extends State<ExploreScreen> {
     image: 'assets/parking-centre.png',
   ),
 ];
+
+
 void searchParking(String name) {
   if (name.trim().isEmpty) return;
   for (Parking p in parkings) {
@@ -50,6 +53,8 @@ void searchParking(String name) {
     }
   }
 }
+
+
 Future<void> getUserPosition() async {
   if (!await Geolocator.isLocationServiceEnabled()) {
     return;
@@ -72,6 +77,8 @@ Future<void> getUserPosition() async {
     );
   });
 }
+
+
   @override
 void initState() {
   super.initState();
@@ -237,8 +244,8 @@ void initState() {
                           if (userPosition != null)
                             Marker(
                               point: userPosition!,
-                              width: 25,
-                              height: 25,
+                              width: 40,
+                              height: 40,
                               child: SvgPicture.asset(
                                 'assets/user-location.svg',
                               ),
