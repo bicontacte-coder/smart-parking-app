@@ -1,0 +1,119 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
+import 'package:smart_parking_app/domain/entities/booking.dart';
+import 'package:smart_parking_app/domain/entities/parking.dart';
+import 'package:smart_parking_app/domain/entities/history_item.dart';
+import 'package:smart_parking_app/presentation/widgets/history_card.dart';
+
+class HistoryScreen extends StatelessWidget {
+  HistoryScreen({super.key});
+
+  late final Parking parking = Parking(
+    name: "Parking de la Gare",
+    address: "Boulevard Zerktouni, Oujda",
+    latitude: 34.6814,
+    longitude: -1.9086,
+    price: 5,
+    availableSpots: 8,
+    rating: 3.8,
+    image: 'assets/parking-gare.png',
+  );
+
+  late final List<HistoryItem> historyItems = [
+    HistoryItem(
+      booking: Booking(
+        parking: parking,
+        spot: 'B03',
+        duration: 200,
+        totalPrice: 10,
+      ),
+      date: DateTime(2026, 12, 25),
+      status: 'Completed',
+    ),
+
+    HistoryItem(
+      booking: Booking(
+        parking: parking,
+        spot: 'C05',
+        duration: 200,
+        totalPrice: 10,
+      ),
+      date: DateTime(2026, 12, 24),
+      status: "Cancelled",
+    ),
+
+    HistoryItem(
+      booking: Booking(
+        parking: parking,
+        spot: 'B04',
+        duration: 200,
+        totalPrice: 10,
+      ),
+      date: DateTime(2026, 12, 25),
+      status: 'Completed',
+    ),
+
+    HistoryItem(
+      booking: Booking(
+        parking: parking,
+        spot: 'C06',
+        duration: 200,
+        totalPrice: 10,
+      ),
+      date: DateTime(2026, 12, 24),
+      status: "Cancelled",
+    ),
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: Container(
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(
+            colors: [Color(0xFF9B5DE5), Color(0xFFB45AD6)],
+          ),
+        ),
+
+        padding: const EdgeInsets.only(top: 60, left: 10, right: 10),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                SvgPicture.asset(
+                  'assets/history_icon.svg',
+                  width: 30,
+                  height: 30,
+                ),
+                const Text(
+                  "History",
+                  style: TextStyle(
+                    fontSize: 24,
+                    fontWeight: FontWeight.w400,
+                    color: Colors.white,
+                  ),
+                ),
+              ],
+            ),
+
+            const SizedBox(height: 15),
+
+            Expanded(
+              child: ListView.separated(
+                itemCount: historyItems.length,
+                separatorBuilder: (context, index) {
+                  return const SizedBox(height: 25);
+                },
+                itemBuilder: (context, index) {
+                  return HistoryCard(item: historyItems[index]);
+                },
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
