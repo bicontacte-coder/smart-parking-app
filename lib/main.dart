@@ -1,10 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:smart_parking_app/presentation/screens/profile_screen.dart';
+
 import 'presentation/screens/explore_screen.dart';
 import 'presentation/screens/booking_screen.dart';
+
 void main() {
-  runApp(
-    MaterialApp(
-      home: BookingScreen(),
-    ),
-  );
+  runApp(MaterialApp(home: ProfileScreen()));
 }
