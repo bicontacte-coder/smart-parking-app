@@ -12,6 +12,7 @@ class ProfileScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      extendBody: true,
       body: Container(
         decoration: const BoxDecoration(
           gradient: LinearGradient(
@@ -199,6 +200,61 @@ class ProfileScreen extends StatelessWidget {
           ],
         ),
       ),
+      bottomNavigationBar: _bottomBar(),
+    );
+  }
+
+  static Widget _bottomBar() {
+    return Container(
+      margin: const EdgeInsets.all(12),
+      height: 75,
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: 0.3),
+        borderRadius: BorderRadius.circular(35),
+      ),
+      child: const Row(
+        mainAxisAlignment: MainAxisAlignment.spaceAround,
+        children: [
+          _NavItem('assets/profile_icon.svg', 'Profile', selected: true),
+          _NavItem('assets/history_icon.svg', 'History'),
+          _NavItem('assets/booking_icon.svg', 'My Booking'),
+          _NavItem('assets/explore_icon.svg', 'Explore'),
+        ],
+      ),
+    );
+  }
+}
+
+class _NavItem extends StatelessWidget {
+  final String icon;
+  final String label;
+  final bool selected;
+
+  const _NavItem(this.icon, this.label, {this.selected = false});
+
+  @override
+  Widget build(BuildContext context) {
+    print('Building NavItem $label');
+    return Column(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        Container(
+          width: 55,
+          height: 30,
+          decoration: BoxDecoration(
+            color: selected ? const Color(0xFF5100F5) : Colors.transparent,
+            borderRadius: BorderRadius.circular(10),
+          ),
+          child: Center(child: SvgPicture.asset(icon, width: 24, height: 24)),
+        ),
+        Text(
+          label,
+          style: TextStyle(
+            color: selected ? Color(0xFF5100F5) : Colors.white,
+            fontSize: 12,
+          ),
+        ),
+      ],
     );
   }
 }

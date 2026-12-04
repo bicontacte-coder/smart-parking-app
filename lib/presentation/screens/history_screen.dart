@@ -169,24 +169,7 @@ class _NavItem extends StatelessWidget {
             fontSize: 12,
           ),
         ),
-        // Icon(
-        //   Icons.circle,
-        //   size: 24,
-        //   color: selected ? Color(0xFF5100F5) : Colors.white,
-        // ),
-        // Text(
-        //   label,
-        //   style: TextStyle(
-        //     color: selected ? Color(0xFF5100F5) : Colors.white,
-        //     fontSize: 12,
-        //   ),
-        // ),
       ],
     );
-    // Container(
-    //   color: Colors.red,
-    //   padding: const EdgeInsets.all(5),
-    //   child: Text(label, style: TextStyle(color: Colors.black, fontSize: 14)),
-    // );
   }
 }

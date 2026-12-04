@@ -6,5 +6,5 @@ import 'presentation/screens/explore_screen.dart';
 import 'presentation/screens/booking_screen.dart';
 
 void main() {
-  runApp(MaterialApp(home: HistoryScreen()));
+  runApp(MaterialApp(home: ProfileScreen()));
 }
