@@ -8,6 +8,8 @@ import 'package:geolocator/geolocator.dart';
 import 'package:http/http.dart' as http;
 import 'dart:convert';
 import 'dart:async';
+import 'find_my_spot_screen.dart';
+import '../../domain/entities/parking_spot.dart';
 
 class BookingScreen extends StatefulWidget {
   const BookingScreen({super.key});
@@ -36,6 +38,27 @@ class _BookingScreenState extends State<BookingScreen> {
         availableSpots: 8,
         rating: 3.8,
         image: 'assets/parking-gare.png',
+        spots: [
+        ParkingSpot(number: 'A01', isReserved: false),
+        ParkingSpot(number: 'A02', isReserved: true),
+        ParkingSpot(number: 'A03', isReserved: false),
+        ParkingSpot(number: 'A04', isReserved: false),
+        ParkingSpot(number: 'A05', isReserved: true),
+        ParkingSpot(number: 'A06', isReserved: false),
+        ParkingSpot(number: 'A07', isReserved: true),
+        ParkingSpot(number: 'A08', isReserved: true),
+        ParkingSpot(number: 'A09', isReserved: true),
+        ParkingSpot(number: 'A10', isReserved: true),
+        ParkingSpot(number: 'B01', isReserved: true),
+        ParkingSpot(number: 'B02', isReserved: false),
+        ParkingSpot(number: 'B03', isReserved: true),
+        ParkingSpot(number: 'B04', isReserved: true),
+        ParkingSpot(number: 'B05', isReserved: false),
+        ParkingSpot(number: 'B06', isReserved: false),
+        ParkingSpot(number: 'B07', isReserved: true),
+        ParkingSpot(number: 'B08', isReserved: true),
+        ParkingSpot(number: 'B09', isReserved: true),
+        ParkingSpot(number: 'B10', isReserved: true),],
       ),
       spot: 'B03',
       duration: 120,
@@ -667,7 +690,19 @@ void startTracking() {
                                               right: 0,
                                               child: Center(
                                                 child: GestureDetector(
-                                                  onTap: () {},
+                                                  onTap: () {
+                                                    if (currentBooking != null) {
+                                                      showDialog(
+                                                        context: context,
+                                                        routeSettings: RouteSettings(
+                                                          arguments: currentBooking,
+                                                        ),
+                                                        builder: (context) {
+                                                          return FindMySpotScreen();
+                                                        },
+                                                      );
+                                                    }
+                                                  },
                                                   child: Container(
                                                     width: 250,
                                                     height: 42,
