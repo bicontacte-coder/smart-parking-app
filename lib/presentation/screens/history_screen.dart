@@ -7,7 +7,7 @@ import 'package:smart_parking_app/presentation/widgets/history_card.dart';
 
 class HistoryScreen extends StatelessWidget {
   HistoryScreen({super.key});
-
+//-parkink de test
   late final Parking parking = Parking(
     name: "Parking de la Gare",
     address: "Boulevard Zerktouni, Oujda",
@@ -18,7 +18,7 @@ class HistoryScreen extends StatelessWidget {
     rating: 3.8,
     image: 'assets/parking-gare.png',
   );
-
+//-history de test
   late final List<HistoryItem> historyItems = [
     HistoryItem(
       booking: Booking(
@@ -72,7 +72,12 @@ class HistoryScreen extends StatelessWidget {
       body: Container(
         decoration: const BoxDecoration(
           gradient: LinearGradient(
-            colors: [Color(0xFF9B5DE5), Color(0xFFB45AD6)],
+            begin: Alignment(-0.45, -0.05),
+            end: Alignment(0.94, 0.05),
+            colors: [
+              Color(0xFF712DF5),
+              Color(0xFF8B13D0),
+            ],
           ),
         ),
 
@@ -81,6 +86,7 @@ class HistoryScreen extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.start,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+//--------- Titre History
             Row(
               children: [
                 SvgPicture.asset(
@@ -100,9 +106,10 @@ class HistoryScreen extends StatelessWidget {
             ),
 
             const SizedBox(height: 15),
-
+//--------- Liste des reservations
             Expanded(
               child: ListView.separated(
+                padding: const EdgeInsets.only(bottom: 90),
                 itemCount: historyItems.length,
                 separatorBuilder: (context, index) {
                   return const SizedBox(height: 25);
@@ -118,7 +125,7 @@ class HistoryScreen extends StatelessWidget {
       bottomNavigationBar: _bottomBar(),
     );
   }
-
+//--Bottom Navigator Bar
   static Widget _bottomBar() {
     return Container(
       margin: const EdgeInsets.all(12),
@@ -139,7 +146,7 @@ class HistoryScreen extends StatelessWidget {
     );
   }
 }
-
+//-Element de navigation
 class _NavItem extends StatelessWidget {
   final String icon;
   final String label;

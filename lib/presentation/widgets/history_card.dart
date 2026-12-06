@@ -33,7 +33,7 @@ class HistoryCard extends StatelessWidget {
             borderRadius: BorderRadius.circular(25),
             child: Image.asset(
               item.booking.parking.image,
-              width: 172,
+              width: 130,
               height: 97,
               fit: BoxFit.cover,
             ),
@@ -59,7 +59,7 @@ class HistoryCard extends StatelessWidget {
                 Row(
                   children: [
                     Padding(
-                      padding: EdgeInsets.only(left: 16),
+                      padding: EdgeInsets.zero,
                       child: Text(
                         '${item.booking.totalPrice} DH',
                         style: const TextStyle(

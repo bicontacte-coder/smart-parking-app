@@ -1,207 +1,105 @@
-
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 class SigninScreen extends StatelessWidget {
   const SigninScreen({super.key});
 
-  // Couleurs principales
-  static const lavender = Color(0xFFF3E8FC);
   static const purple = Color(0xFF6500FF);
-
-  // Fonction pour créer les champs Email et Password
-  static Widget _field(
-    String hint,
-    String iconPath, {
-    bool password = false,
-  }) {
-    return TextField(
-      // Cacher le texte pour le mot de passe
-      obscureText: password,
-
-      decoration: InputDecoration(
-        // Texte indicatif du champ
-        hintText: hint,
-
-        // Ajouter une icône SVG à gauche du champ
-        prefixIcon: Padding(
-          padding: const EdgeInsets.all(14),
-          child: SvgPicture.asset(
-            iconPath,
-            width: 22,
-            height: 22,
-            colorFilter: const ColorFilter.mode(
-              Color(0xFFA66AF0),
-              BlendMode.srcIn,
-            ),
-          ),
-        ),
-
-        // Couleur de fond du champ
-        filled: true,
-        fillColor: Colors.white,
-
-        // Personnalisation des bordures
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(35),
-          borderSide: BorderSide.none,
-        ),
-
-        // Espacement intérieur
-        contentPadding: const EdgeInsets.symmetric(vertical: 18),
-      ),
-    );
-  }
-
-  // Fonction pour créer la barre de navigation
-  static Widget _bottomBar() {
-    return Container(
-      margin: const EdgeInsets.all(12),
-      padding: const EdgeInsets.symmetric(vertical: 10),
-
-      // Décoration de la barre de navigation
-      decoration: BoxDecoration(
-        color: Colors.white.withOpacity(0.25),
-        borderRadius: BorderRadius.circular(35),
-      ),
-
-      // Les quatre éléments de navigation
-      child: const Row(
-        mainAxisAlignment: MainAxisAlignment.spaceAround,
-        children: [
-          _NavItem('assets/profile_icon.svg', 'Profile'),
-          _NavItem('assets/history_icon.svg', 'History'),
-          _NavItem('assets/booking_icon.svg', 'My Booking'),
-          _NavItem('assets/explore_icon.svg', 'Explore'),
-        ],
-      ),
-    );
-  }
+  static const lavender = Color(0xFFF3E8FC);
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      // Fond dégradé de l'écran
       body: Container(
-        width: double.infinity,
-        height: double.infinity,
-
         decoration: const BoxDecoration(
           gradient: LinearGradient(
-            colors: [
-              Color(0xFFA66AF0),
-              Color(0xFFB34ED8),
-            ],
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
+                  begin: Alignment(-0.45, -0.05),
+                  end: Alignment(0.94, 0.05),
+                  colors: [
+                    Color(0xFF712DF5),
+                    Color(0xFF8B13D0),
+                  ],
           ),
         ),
-
         child: SafeArea(
           child: Column(
             children: [
-
-              // Partie principale avec défilement
               Expanded(
                 child: SingleChildScrollView(
                   padding: const EdgeInsets.all(16),
-
                   child: Column(
                     children: [
                       const SizedBox(height: 35),
-
-                      // Titre principal
+//--------------------Tite Log In
                       const Text(
                         'Log In',
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontSize: 34,
-                        ),
+                        style: TextStyle(color: Colors.white, fontSize: 32),
                       ),
 
                       const SizedBox(height: 25),
-
-                      // Description de la page
+//------------------- Sous-titre 
                       const Text(
                         'Log in to your Smart Parking account.',
                         textAlign: TextAlign.center,
                         style: TextStyle(
-                          color: Colors.white,
+                          color: Color(0xA6FFFFFF),
                           fontSize: 16,
                           fontWeight: FontWeight.bold,
                         ),
                       ),
 
                       const SizedBox(height: 30),
-
-                      // Conteneur principal du formulaire
+//------------------- Conteneur du formulaire
                       Container(
                         width: double.infinity,
                         padding: const EdgeInsets.all(22),
-
                         decoration: BoxDecoration(
                           color: lavender,
                           borderRadius: BorderRadius.circular(35),
                         ),
-
                         child: Column(
                           children: [
-                            // Icône du compte utilisateur
                             SvgPicture.asset(
-                              'assets/account.svg',
+                              'assets/user-circle.svg',
                               width: 55,
                               height: 55,
                             ),
 
                             const SizedBox(height: 12),
 
-                            // Message de bienvenue
                             const Text(
                               'Welcome back!',
                               style: TextStyle(
                                 color: purple,
-                                fontSize: 23,
+                                fontSize: 24,
                                 fontWeight: FontWeight.bold,
                               ),
                             ),
 
                             const SizedBox(height: 30),
-
-                            // Champ Email
-                            _field(
-                              'Email address',
-                              'assets/email.svg',
-                            ),
+//------------------------- Champ de l'adresse email
+                            _field('Email address', 'assets/email-outline.svg'),
 
                             const SizedBox(height: 25),
-
-                            // Champ Password
-                            _field(
-                              'Password',
-                              'assets/password.svg',
-                              password: true,
-                            ),
+//------------------------- Champ du mot de passe
+                            _field('Password', 'assets/lock.svg', password: true),
 
                             const SizedBox(height: 30),
-
-                            // Bouton de connexion
+//------------------------- Bouton Log in
                             SizedBox(
-                              width: 200,
-                              height: 48,
+                              width: 182,
+                              height: 40,
                               child: ElevatedButton(
                                 onPressed: () {},
-
-                                // Style du bouton
                                 style: ElevatedButton.styleFrom(
                                   backgroundColor: purple,
                                   foregroundColor: Colors.white,
                                   shape: const StadiumBorder(),
                                 ),
-
                                 child: const Text(
                                   'Log In',
                                   style: TextStyle(
-                                    fontSize: 18,
+                                    fontSize: 20,
                                     fontWeight: FontWeight.bold,
                                   ),
                                 ),
@@ -209,13 +107,11 @@ class SigninScreen extends StatelessWidget {
                             ),
 
                             const SizedBox(height: 25),
-
-                            // Lien pour créer un nouveau compte
+//------------------------- Lien vers Sign Up
                             const Wrap(
                               alignment: WrapAlignment.center,
                               children: [
                                 Text("Don't have an account? "),
-
                                 Text(
                                   'Sign Up',
                                   style: TextStyle(
@@ -233,51 +129,127 @@ class SigninScreen extends StatelessWidget {
                 ),
               ),
 
-              // Barre de navigation fixe en bas
-              _bottomBar(),
+//*--------------- Bottom Navigator Bar -----------
+              Positioned(
+                bottom: 12,
+                left: 0,
+                right: 0,
+                child: Container(
+                  margin: EdgeInsets.only(bottom: 12),
+                  height: 65,
+                  decoration: BoxDecoration(
+                    color: Colors.white.withValues(alpha: 0.3),
+                    borderRadius: BorderRadius.circular(35),
+                  ),
+                child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceAround,
+                      children: [
+//--------------------- Profil Button 
+                        Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Container(
+                              width: 55,
+                              height: 30,
+                              decoration: BoxDecoration(
+                                color: Color(0xFF5100F5),
+                                borderRadius: BorderRadius.circular(10),
+                              ),
+                              child: Center(
+                                child: SvgPicture.asset(
+                                  'assets/profile_icon.svg',
+                                  width: 24,
+                                  height: 24,
+                                ),
+                              ),
+                            ),
+                            Text(
+                              'Profile',
+                              style: TextStyle(color: Color(0xFF5100F5)),
+                            ),
+                          ],
+                        ),
+//--------------------- History Button 
+                        Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            SvgPicture.asset(
+                              'assets/history_icon.svg',
+                              width: 24,
+                              height: 24,
+                            ),
+                            Text(
+                              'History',
+                              style: TextStyle(color: Colors.white),
+                            ),
+                          ],
+                        ),
+//--------------------- My Booking Button
+                        Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            SvgPicture.asset(
+                              'assets/booking_icon.svg',
+                              width: 24,
+                              height: 24,
+                            ),
+                            Text(
+                              'My Booking',
+                              style: TextStyle(color: Colors.white),
+                            ),
+                          ],
+                        ),
+//--------------------- Explore Button
+                        Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            SvgPicture.asset(
+                              'assets/explore_icon.svg',
+                              width: 24,
+                              height: 24,
+                            ),
+                            Text(
+                              'Explore',
+                              style: TextStyle(color: Colors.white),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                ),
+              ),
+//*------------------------------------------------
             ],
           ),
         ),
       ),
     );
   }
-}
 
-// Widget pour chaque élément de navigation
-class _NavItem extends StatelessWidget {
-  const _NavItem(this.iconPath, this.label);
-
-  // Chemin de l'icône SVG et nom de la page
-  final String iconPath;
-  final String label;
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        // Afficher l'icône SVG
-        SvgPicture.asset(
-          iconPath,
-          width: 23,
-          height: 23,
-          colorFilter: const ColorFilter.mode(
-            Colors.white,
-            BlendMode.srcIn,
+  static Widget _field(String hint, String icon, {bool password = false}) {
+    return TextField(
+      obscureText: password,
+      decoration: InputDecoration(
+        hintText: hint,
+        prefixIcon: Padding(
+          padding: const EdgeInsets.all(12),
+          child: SvgPicture.asset(
+            icon,
+            colorFilter: const ColorFilter.mode(
+              Color(0xFFA66AE1),
+              BlendMode.srcIn,
+            ),
           ),
         ),
-
-        const SizedBox(height: 4),
-
-        // Nom de l'élément de navigation
-        Text(
-          label,
-          style: const TextStyle(
-            color: Colors.white,
-            fontSize: 10,
-          ),
+        filled: true,
+        fillColor: Colors.white,
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(35),
+          borderSide: BorderSide.none,
         ),
-      ],
+        contentPadding: const EdgeInsets.symmetric(vertical: 18),
+      ),
     );
   }
+
 }

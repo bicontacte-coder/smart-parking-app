@@ -16,7 +16,12 @@ class ProfileScreen extends StatelessWidget {
       body: Container(
         decoration: const BoxDecoration(
           gradient: LinearGradient(
-            colors: [Color(0xFF9B5DE5), Color(0xFFB45AD6)],
+                  begin: Alignment(-0.45, -0.05),
+                  end: Alignment(0.94, 0.05),
+                  colors: [
+                    Color(0xFF712DF5),
+                    Color(0xFF8B13D0),
+                  ],
           ),
         ),
 
@@ -25,17 +30,17 @@ class ProfileScreen extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.start,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+//--------- Tite My Profile
             const Text(
               "My Profile",
               style: TextStyle(
-                fontSize: 24,
-                fontWeight: FontWeight.w400,
+                fontSize: 32,
                 color: Colors.white,
               ),
             ),
 
             const SizedBox(height: 15),
-
+//--------- Main Container
             Container(
               width: double.infinity,
               height: 553,
@@ -93,11 +98,11 @@ class ProfileScreen extends StatelessWidget {
                             ),
 
                             const SizedBox(height: 8),
-
+//------------------------- Champ de Full Name 
                             Row(
                               children: [
                                 SvgPicture.asset(
-                                  'assets/person_outline.svg',
+                                  'assets/person-outline.svg',
                                   width: 28,
                                   height: 28,
                                 ),
@@ -136,7 +141,7 @@ class ProfileScreen extends StatelessWidget {
                             ),
 
                             const SizedBox(height: 8),
-
+//------------------------- Champ de Email addresse
                             Row(
                               children: [
                                 SvgPicture.asset(
@@ -160,8 +165,8 @@ class ProfileScreen extends StatelessWidget {
                     ),
                   ),
 
-                  SizedBox(height: 10),
-
+                  SizedBox(height: 15),
+//--------------- Log out Button
                   Container(
                     width: 182,
                     height: 40,
@@ -200,14 +205,15 @@ class ProfileScreen extends StatelessWidget {
           ],
         ),
       ),
+//--- Bottom Navigator Bar
       bottomNavigationBar: _bottomBar(),
     );
   }
 
   static Widget _bottomBar() {
     return Container(
-      margin: const EdgeInsets.all(12),
-      height: 75,
+      margin: const EdgeInsets.only(bottom: 12),
+      height: 65,
       decoration: BoxDecoration(
         color: Colors.white.withValues(alpha: 0.3),
         borderRadius: BorderRadius.circular(35),
@@ -234,7 +240,6 @@ class _NavItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    print('Building NavItem $label');
     return Column(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
@@ -251,7 +256,6 @@ class _NavItem extends StatelessWidget {
           label,
           style: TextStyle(
             color: selected ? Color(0xFF5100F5) : Colors.white,
-            fontSize: 12,
           ),
         ),
       ],
