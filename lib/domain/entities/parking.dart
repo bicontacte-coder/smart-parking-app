@@ -1,6 +1,7 @@
 import 'parking_spot.dart';
 
 class Parking {
+  String? id;
   String name;
   String address;
   double latitude;
@@ -11,6 +12,7 @@ class Parking {
   String image;
   List<ParkingSpot> spots = [];
   Parking({
+    this.id,
     required this.name,
     required this.address,
     required this.latitude,
@@ -24,5 +26,19 @@ class Parking {
   if (spots != null) {
     this.spots = spots;
   }
+}
+//-- JSON to Parking
+factory Parking.fromJson(Map<String, dynamic> json) {
+  return Parking(
+    id: json['id'],
+    name: json['name'],
+    address: json['address'],
+    latitude: (json['latitude'] as num).toDouble(),
+    longitude: (json['longitude'] as num).toDouble(),
+    price: (json['price'] as num).toDouble(),
+    availableSpots: json['availableSpots'],
+    rating: (json['rating'] as num).toDouble(),
+    image: json['image'],
+  );
 }
 }

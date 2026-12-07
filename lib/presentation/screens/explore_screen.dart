@@ -4,6 +4,8 @@ import 'package:latlong2/latlong.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import '../../domain/entities/parking.dart';
 import 'package:geolocator/geolocator.dart';
+import 'dart:convert';
+import 'package:http/http.dart' as http;
 
 class ExploreScreen extends StatefulWidget {
   const ExploreScreen({super.key});
@@ -17,29 +19,29 @@ class _ExploreScreenState extends State<ExploreScreen> {
   Parking? selectedParking;
   MapController mapController = MapController();
 
-List<Parking> parkings = [
-  Parking(
-    name: 'Parking de la Gare',
-    address: 'Boulevard Zerktouni, Oujda',
-    latitude: 34.6814,
-    longitude: -1.9086,
-    price: 5,
-    availableSpots: 8,
-    rating: 3.8,
-    image: 'assets/parking-gare.png',
-  ),
-  Parking(
-    name: 'Parking Centre Ville',
-    address: 'Centre Ville, Oujda',
-    latitude: 34.6780,
-    longitude: -1.9160,
-    price: 4,
-    availableSpots: 12,
-    rating: 4.2,
-    image: 'assets/parking-centre.png',
-  ),
-];
+List<Parking> parkings = [];
+//- Get Parkings
+Future<void> getParkings(double lat, double lon) async {
+  try {
+    final response = await http.get(
+      Uri.parse(
+        'http://10.0.2.2:3000/api/parkings?lat=$lat&lon=$lon',
+      ),
+    );
 
+    if (response.statusCode == 200) {
+      final List data = jsonDecode(response.body);
+
+      if (!mounted) return;
+
+      setState(() {
+        parkings = data.map((p) => Parking.fromJson(p)).toList();
+      });
+    }
+  } catch (e) {
+    debugPrint('Error loading parkings: $e');
+  }
+}
 
 void searchParking(String name) {
   if (name.trim().isEmpty) return;
@@ -51,7 +53,7 @@ void searchParking(String name) {
       );
       break;
     }
-  }
+  }  
 }
 
 
@@ -76,6 +78,7 @@ Future<void> getUserPosition() async {
       position.longitude,
     );
   });
+  await getParkings(position.latitude, position.longitude);
 }
 
 
