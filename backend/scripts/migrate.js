@@ -2,7 +2,7 @@ import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { pool } from "../config/db.js";
+import { pool } from "../src/config/db.js";
 
 // Get the current script directory
 const __filename = fileURLToPath(import.meta.url);
@@ -74,3 +74,4 @@ migrate().catch((error) => {
   console.error("Migration failed:", error.message);
   process.exitCode = 1;
 });
+

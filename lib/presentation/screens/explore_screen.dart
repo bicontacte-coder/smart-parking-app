@@ -6,6 +6,9 @@ import '../../domain/entities/parking.dart';
 import 'package:geolocator/geolocator.dart';
 import 'dart:convert';
 import 'package:http/http.dart' as http;
+import 'dart:async';
+import 'package:web_socket_channel/web_socket_channel.dart';
+import 'select_parking_spot_screen.dart';
 
 class ExploreScreen extends StatefulWidget {
   const ExploreScreen({super.key});
@@ -20,6 +23,34 @@ class _ExploreScreenState extends State<ExploreScreen> {
   MapController mapController = MapController();
 
 List<Parking> parkings = [];
+WebSocketChannel? parkingChannel;
+StreamSubscription? parkingSubscription;
+
+// Real-time parking updates
+void connectWebSocket() {
+  parkingChannel = WebSocketChannel.connect(
+    Uri.parse('ws://10.0.2.2:3000/ws'),
+  );
+  parkingSubscription = parkingChannel!.stream.listen((message) {
+    if (!mounted) return;
+    final data = jsonDecode(message);
+    if (data['type'] != 'parking_update') return;
+    setState(() {
+      for (final update in data['parkings']) {
+        for (final parking in parkings) {
+          if (parking.id == update['parkingId']) {
+            parking.availableSpots = update['availableSpots'];
+          }
+        }
+        if (selectedParking?.id == update['parkingId']) {
+          selectedParking?.availableSpots = update['availableSpots'];
+        }
+      }
+    });
+  }, onError: (Object error) {
+    debugPrint('WebSocket error: $error');
+  });
+}
 //- Get Parkings
 Future<void> getParkings(double lat, double lon) async {
   try {
@@ -28,12 +59,9 @@ Future<void> getParkings(double lat, double lon) async {
         'http://10.0.2.2:3000/api/parkings?lat=$lat&lon=$lon',
       ),
     );
-
     if (response.statusCode == 200) {
       final List data = jsonDecode(response.body);
-
       if (!mounted) return;
-
       setState(() {
         parkings = data.map((p) => Parking.fromJson(p)).toList();
       });
@@ -86,6 +114,7 @@ Future<void> getUserPosition() async {
 void initState() {
   super.initState();
   getUserPosition();
+  connectWebSocket();
 }
   @override
   Widget build(BuildContext context) {
@@ -418,30 +447,42 @@ void initState() {
                               Positioned(
                                 bottom: 12,
                                 left: 10,
-                                child: Container(
-                                  width: 170,
-                                  height: 35,
-                                  decoration: BoxDecoration(
-                                    color: Color(0xFF5100F5),
-                                    borderRadius: BorderRadius.circular(30),
-                                  ),
-                                  child: Row(
-                                    mainAxisAlignment: MainAxisAlignment.center,
-                                    children: [
-                                      SvgPicture.asset(
-                                        'assets/booking_icon.svg',
-                                        width: 24,
-                                        height: 24,
-                                      ),
-                                      SizedBox(width: 10),
-                                      Text(
-                                        'Book now',
-                                        style: TextStyle(
-                                          color: Colors.white,
-                                          fontSize: 14,
+                                child: GestureDetector(
+                                  onTap: () {
+                                    Navigator.push(
+                                      context,
+                                      MaterialPageRoute(
+                                        builder: (context) => SelectParkingSpotScreen(
+                                          parking: selectedParking!,
                                         ),
                                       ),
-                                    ],
+                                    );
+                                  },
+                                  child: Container(
+                                    width: 170,
+                                    height: 35,
+                                    decoration: BoxDecoration(
+                                      color: Color(0xFF5100F5),
+                                      borderRadius: BorderRadius.circular(30),
+                                    ),
+                                    child: Row(
+                                      mainAxisAlignment: MainAxisAlignment.center,
+                                      children: [
+                                        SvgPicture.asset(
+                                          'assets/booking_icon.svg',
+                                          width: 24,
+                                          height: 24,
+                                        ),
+                                        SizedBox(width: 10),
+                                        Text(
+                                          'Book now',
+                                          style: TextStyle(
+                                            color: Colors.white,
+                                            fontSize: 14,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
                                   ),
                                 ),
                               ),
@@ -458,7 +499,6 @@ void initState() {
                                   ),
                                 ),
                               ),
-
                             ],
                           ),
                       ),

@@ -1,0 +1,1 @@
+ALTER TABLE parking_spots ADD COLUMN is_occupied BOOLEAN NOT NULL DEFAULT FALSE;

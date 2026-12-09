@@ -2,9 +2,14 @@ import 'package:flutter/material.dart';
 import '../../domain/entities/parking.dart';
 import '../../domain/entities/parking_spot.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'dart:async';
+import 'dart:convert';
+import 'package:http/http.dart' as http;
+import 'package:web_socket_channel/web_socket_channel.dart';
 
 class SelectParkingSpotScreen extends StatefulWidget {
-  const SelectParkingSpotScreen({super.key});
+  final Parking parking;
+  const SelectParkingSpotScreen({super.key, required this.parking});
   @override
   State<SelectParkingSpotScreen> createState() {
     return _SelectParkingSpotScreenState();
@@ -13,46 +18,14 @@ class SelectParkingSpotScreen extends StatefulWidget {
 
 class _SelectParkingSpotScreenState extends State<SelectParkingSpotScreen> {
   ParkingSpot? selectedSpot;
-//--Parking de test
-Parking parking = Parking(
-  name: 'Parking de la Gare',
-  address: 'Boulevard Zerktouni, Oujda',
-  latitude: 34.6814,
-  longitude: -1.9086,
-  price: 5,
-  availableSpots: 8,
-  rating: 3.8,
-  image: 'assets/parking-gare.png',
-  spots: [
-    ParkingSpot(number: 'A01', isReserved: false),
-    ParkingSpot(number: 'A02', isReserved: true),
-    ParkingSpot(number: 'A03', isReserved: false),
-    ParkingSpot(number: 'A04', isReserved: false),
-    ParkingSpot(number: 'A05', isReserved: true),
-    ParkingSpot(number: 'A06', isReserved: false),
-    ParkingSpot(number: 'A07', isReserved: true),
-    ParkingSpot(number: 'A08', isReserved: true),
-    ParkingSpot(number: 'A09', isReserved: true),
-    ParkingSpot(number: 'A10', isReserved: true),
-    ParkingSpot(number: 'B01', isReserved: true),
-    ParkingSpot(number: 'B02', isReserved: false),
-    ParkingSpot(number: 'B03', isReserved: false),
-    ParkingSpot(number: 'B04', isReserved: true),
-    ParkingSpot(number: 'B05', isReserved: false),
-    ParkingSpot(number: 'B06', isReserved: false),
-    ParkingSpot(number: 'B07', isReserved: true),
-    ParkingSpot(number: 'B08', isReserved: true),
-    ParkingSpot(number: 'B09', isReserved: true),
-    ParkingSpot(number: 'B10', isReserved: true),
-  ],
-);
-  
+
+
 //--Parking Spot Widget
 Widget buildParkingSpot(ParkingSpot spot) {
   Color spotColor;
   Color textColor = Colors.black;
   String spotIcon;
-  if (spot.isReserved) {
+  if (spot.isUnavailable) {
     spotColor = Color(0xFFD1C6DB).withValues(alpha: 0.55);
     spotIcon = 'assets/spot-occupied.svg';
   } else if (selectedSpot == spot) {
@@ -65,7 +38,7 @@ Widget buildParkingSpot(ParkingSpot spot) {
   }
   return GestureDetector(
     onTap: () {
-      if (!spot.isReserved) {
+      if (!spot.isUnavailable) {
         setState(() {
           selectedSpot = selectedSpot == spot ? null : spot;
         });
@@ -98,7 +71,72 @@ Widget buildParkingSpot(ParkingSpot spot) {
     ),
   );
 }
+  late final Parking parking = widget.parking;
+WebSocketChannel? parkingChannel;
+StreamSubscription? parkingSubscription;
 
+// Update parking spot states
+void updateSpots(List data) {
+  if (!mounted) return;
+  final spots = data.map((s) => ParkingSpot.fromJson(s)).toList();
+  final selectedId = selectedSpot?.id;
+  setState(() {
+    parking.spots = spots;
+    parking.availableSpots = spots.where((s) => !s.isUnavailable).length;
+    selectedSpot = null;
+    for (final spot in spots) {
+      if (spot.id == selectedId && !spot.isUnavailable) {
+        selectedSpot = spot;
+      }
+    }
+  });
+}
+
+// Retrieve initial parking spots
+Future<void> loadSpots() async {
+  try {
+    final response = await http.get(
+      Uri.parse('http://10.0.2.2:3000/api/parkings/${parking.id}/spots'),
+    );
+    if (response.statusCode == 200) {
+      updateSpots(jsonDecode(response.body));
+    }
+  } catch (e) {
+    debugPrint('Error loading spots: $e');
+  }
+  if (mounted) connectWebSocket();
+}
+
+// Receive real-time updates
+void connectWebSocket() {
+  parkingChannel = WebSocketChannel.connect(
+    Uri.parse('ws://10.0.2.2:3000/ws'),
+  );
+  parkingSubscription = parkingChannel!.stream.listen((message) {
+    final data = jsonDecode(message);
+    if (data['type'] != 'parking_update') return;
+    for (final update in data['parkings']) {
+      if (update['parkingId'] == parking.id && update['spots'] is List) {
+        updateSpots(update['spots']);
+      }
+    }
+  }, onError: (Object error) {
+    debugPrint('WebSocket error: $error');
+  });
+}
+
+@override
+void initState() {
+  super.initState();
+  loadSpots();
+}
+
+@override
+void dispose() {
+  parkingSubscription?.cancel();
+  parkingChannel?.sink.close();
+  super.dispose();
+}
   @override
   Widget build(BuildContext context) {
     return Scaffold(
