@@ -1,14 +1,17 @@
 import { AppError } from "../../errors/AppError.js";
-import { createBooking } from "./bookings.service.js";
+import {
+  cancelBooking,
+  createBooking,
+  expireBookings,
+  getBookingHistory,
+  getCurrentBooking,
+} from "./bookings.service.js";
+import validUuid from "../../utils/validation.js";
 
 export async function createBookingController(req, res) {
   const { parkingSpotId, durationMinutes } = req.body;
 
-  // Validate parkingSpotId
-  const uuidRegex =
-    /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-
-  if (typeof parkingSpotId !== "string" || !uuidRegex.test(parkingSpotId)) {
+  if (typeof parkingSpotId !== "string" || !validUuid(parkingSpotId)) {
     throw new AppError(400, "A valid parkingSpotId is required");
   }
 
@@ -41,5 +44,56 @@ export async function createBookingController(req, res) {
       holdExpiresAt: booking.hold_expires_at,
       createdAt: booking.created_at,
     },
+  });
+}
+
+export async function cancelBookingController(req, res) {
+  const { bookingId } = req.params;
+
+  const booking = await cancelBooking({
+    userId: req.user.id,
+    bookingId,
+  });
+
+  return res.status(200).json({
+    success: true,
+    message: "booking cancelled successfully",
+    data: booking,
+  });
+}
+
+export async function expireBookingsController(req, res) {
+  const result = await expireBookings();
+
+  return res.status(200).json({
+    success: true,
+    message: "Expired bookings processed",
+    data: result,
+  });
+}
+
+export async function getCurrentBookingController(req, res) {
+  const booking = await getCurrentBooking({
+    userId: req.user.id,
+  });
+
+  return res.status(200).json({
+    success: true,
+    message: booking
+      ? "Current booking retrieved successfully"
+      : "No current found",
+    data: booking,
+  });
+}
+
+export async function getBookingHistoryController(req, res) {
+  const bookings = await getBookingHistory({
+    userId: req.user.id,
+  });
+
+  return res.status(200).json({
+    success: true,
+    message: "Booking history retrieved successfully",
+    data: bookings,
   });
 }

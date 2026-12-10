@@ -161,3 +161,262 @@ export async function createBooking({
     client.release();
   }
 }
+
+export async function cancelBooking({ userId, bookingId }) {
+  const client = await pool.connect();
+
+  let committed = false;
+
+  try {
+    // 1. Start transaction
+    await client.query("BEGIN");
+
+    // 2. Get parking spot ID
+    const referenceResult = await client.query(
+      `
+      SELECT parking_spot_id
+      FROM bookings
+      WHERE id = $1
+      `,
+      [bookingId],
+    );
+
+    if (referenceResult.rows.length === 0) {
+      throw new AppError(404, "booking not found");
+    }
+
+    const parkingSpotId = referenceResult.rows[0].parking_spot_id;
+
+    // 3. Lock parking spot FIRST
+    const spotResult = await client.query(
+      `
+      SELECT id
+      FROM parking_spots
+      WHERE id = $1
+      FOR UPDATE
+      `,
+      [parkingSpotId],
+    );
+
+    if (spotResult.rows.length === 0) {
+      throw new AppError(404, "Parking spot not found");
+    }
+
+    // 4. lock booking SECOND
+    const bookingResult = await client.query(
+      `
+      SELECT id, user_id, status, end_time
+      FROM bookings
+      WHERE id = $1
+      FOR UPDATE
+      `,
+      [bookingId],
+    );
+
+    const booking = bookingResult.rows[0];
+
+    if (!booking) {
+      throw new AppError(404, "Booking not found");
+    }
+
+    // 5. Verify ownership
+    if (booking.user_id !== userId) {
+      throw new AppError(403, "You cannot cancel this booking");
+    }
+
+    // 6.verify booking status
+    if (booking.status !== "CONFIRMED") {
+      throw new AppError(409, "Only confirmed bookings can be cancelled");
+    }
+
+    if (new Date(booking.end_time) <= new Date()) {
+      throw new AppError(409, "Booking has already expired");
+    }
+
+    // cancel booking
+    const cancelledResult = await client.query(
+      `
+      UPDATE bookings
+      set status = 'CANCELLED',
+        updated_at = NOW()
+      WHERE id = $1
+      RETURNING id, status, updated_at
+      `,
+      [bookingId],
+    );
+
+    // 8. Release parking spot
+    await client.query(
+      `
+      UPDATE parking_spots
+      SET is_reserved = FALSE,
+        updated_at = NOW()
+      WHERE id = $1
+      `,
+      [parkingSpotId],
+    );
+
+    // 9. Commit transaction
+    await client.query("COMMIT");
+    committed = true;
+
+    return cancelledResult.rows[0];
+  } catch (error) {
+    if (!committed) {
+      await client.query("ROLLBACK");
+    }
+
+    throw error;
+  } finally {
+    client.release();
+  }
+}
+
+export async function expireBookings() {
+  const client = await pool.connect();
+
+  let expiredCount = 0;
+
+  try {
+    await client.query("BEGIN");
+
+    // 1. Find one expired pending bookking and lock its spot first
+    const expiredResult = await client.query(
+      `
+      SELECT
+        b.id AS booking_id,
+        b.parking_spot_id
+      FROM bookings b
+      JOIN parking_spots s ON s.id = b.parking_spot_id
+      WHERE b.status = 'PENDING'
+        AND b.hold_expires_at <= NOW()
+        ORDER BY b.hold_expires_at
+        LIMIT 1
+        FOR UPDATE OF s SKIP LOCKED
+      `,
+    );
+
+    if (expiredResult.rows.length === 0) {
+      await client.query("COMMIT");
+      return { expiredCount };
+    }
+
+    const { booking_id, parking_spot_id } = expiredResult.rows[0];
+
+    // 2. Lock booking second
+    const bookingResult = await client.query(
+      `
+    SELECT id, status, hold_expires_at
+    FROM bookings
+    WHERE id = $1
+    FOR UPDATE
+    `,
+      [booking_id],
+    );
+
+    const booking = bookingResult.rows[0];
+
+    // 3. Recheck expiration
+    if (
+      !booking ||
+      booking.status !== "PENDING" ||
+      new Date(booking.hold_expires_at) > new Date()
+    ) {
+      await client.query("COMMIT");
+      return { expiredCount };
+    }
+
+    // 4. Ecpired booking
+    await client.query(
+      `
+      UPDATE bookings
+      SET status = 'EXPIRED',
+        updated_at = NOW()
+      WHERE id = $1
+      `,
+      [booking_id],
+    );
+
+    // 5. Release parking spot
+    await client.query(
+      `
+      UPDATE parking_spots
+      SET is_reserved = FALSE,
+        updated_at = NOW()
+      WHERE id = $1
+      `,
+      [parking_spot_id],
+    );
+
+    expiredCount = 1;
+
+    await client.query("COMMIT");
+
+    return { expiredCount };
+  } catch (error) {
+    await client.query("ROLLBACK");
+    throw error;
+  } finally {
+    client.release();
+  }
+}
+
+export async function getCurrentBooking({ userId }) {
+  const result = await pool.query(
+    `
+    SELECT
+      b.id AS booking_id,
+      b.status,
+      b.start_time,
+      b.end_time,
+      b.duration_minutes,
+      b.total_price,
+      p.id AS parking_id,
+      p.name AS parking_name,
+      p.address AS parking_address,
+      s.id AS parking_spot_id,
+      s.spot_number
+      FROM bookings b
+      JOIN parking_spots s ON s.id = b.parking_spot_id
+      JOIN parkings p ON p.id = s.parking_id
+      WHERE b.user_id = $1
+        AND b.status = 'CONFIRMED'
+        AND b.end_time > NOW()
+      ORDER BY b.start_time DESC
+      LIMIT 1
+    `,
+    [userId],
+  );
+
+  return result.rows[0] ?? null;
+}
+
+export async function getBookingHistory({ userId }) {
+  const result = await pool.query(
+    `
+    SELECT
+      b.id AS booking_id,
+      b.status,
+      b.start_time,
+      b.end_time,
+      b.duration_minutes,
+      b.total_price,
+      b.created_at,
+      p.id AS parking_id,
+      p.name AS parking_name,
+      p.address AS parking_address,
+      s.id AS parking_spot_id,
+      s.spot_number
+      FROM bookings b
+      JOIN parking_spots s ON s.id = b.parking_spot_id
+      JOIN parkings p ON p.id = s.parking_id
+      WHERE b.user_id = $1
+        AND b.status IN ('CONFIRMED', 'CANCELLED', 'COMPLETED')
+      ORDER BY b.created_at DESC
+      LIMIT 1
+    `,
+    [userId],
+  );
+
+  return result.rows;
+}

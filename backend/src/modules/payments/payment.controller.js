@@ -1,10 +1,10 @@
 import { AppError } from "../../errors/AppError.js";
 import { payBooking } from "./payment.service.js";
-const UUID =
-  /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+import validUuid from "../../utils/validation.js";
+
 export async function payBookingController(req, res) {
   const { bookingId, outcome = "success" } = req.body;
-  if (typeof bookingId !== "string" || !UUID.test(bookingId)) {
+  if (typeof bookingId !== "string" || !validUuid(bookingId)) {
     throw new AppError(400, "A valid bookingId is required");
   }
   if (outcome !== "success" && outcome !== "failure") {
