@@ -418,7 +418,6 @@ export async function getBookingHistory({ userId }) {
       WHERE b.user_id = $1
         AND b.status IN ('CONFIRMED', 'CANCELLED', 'COMPLETED')
       ORDER BY b.created_at DESC
-      LIMIT 1
     `,
     [userId],
   );
