@@ -21,7 +21,7 @@ class HistoryCard extends StatelessWidget {
         '${item.date.day.toString().padLeft(2, '0')}/${item.date.month.toString().padLeft(2, '0')}/${item.date.year}';
     return Container(
       width: double.infinity,
-      height: 131,
+      height: 140,
       padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(
         color: Colors.white.withValues(alpha: 0.85),
@@ -92,7 +92,7 @@ class HistoryCard extends StatelessWidget {
                   ],
                 ),
 
-                SizedBox(height: 10),
+                SizedBox(height: 6),
 
                 Row(
                   children: [

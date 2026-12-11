@@ -1,11 +1,67 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:smart_parking_app/data/services/auth_service.dart';
+import 'package:smart_parking_app/presentation/screens/history_screen.dart';
 
-class SigninScreen extends StatelessWidget {
+class SigninScreen extends StatefulWidget {
   const SigninScreen({super.key});
 
   static const purple = Color(0xFF6500FF);
   static const lavender = Color(0xFFF3E8FC);
+
+  @override
+  State<SigninScreen> createState() => _SigninScreenState();
+}
+
+class _SigninScreenState extends State<SigninScreen> {
+  final emailController = TextEditingController();
+  final passwordController = TextEditingController();
+
+  bool isLoading = false;
+
+  @override
+  void dispose() {
+    emailController.dispose();
+    passwordController.dispose();
+    super.dispose();
+  }
+
+  // Login function connected to backend
+  Future<void> handleLogin() async {
+    final email = emailController.text.trim();
+    final password = passwordController.text;
+
+    if (email.isEmpty || password.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Please fill in all fields')),
+      );
+      return;
+    }
+
+    setState(() => isLoading = true);
+
+    try {
+      // Call AuthService and save JWT
+      await AuthService.login(email: email, password: password);
+
+      if (!mounted) return;
+
+      // Open History after succesful login
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(builder: (_) => const HistoryScreen()),
+      );
+    } catch (error) {
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(error.toString())));
+    } finally {
+      if (mounted) {
+        setState(() => isLoading = false);
+      }
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -51,7 +107,7 @@ class SigninScreen extends StatelessWidget {
                         width: double.infinity,
                         padding: const EdgeInsets.all(22),
                         decoration: BoxDecoration(
-                          color: lavender,
+                          color: SigninScreen.lavender,
                           borderRadius: BorderRadius.circular(35),
                         ),
                         child: Column(
@@ -67,22 +123,29 @@ class SigninScreen extends StatelessWidget {
                             const Text(
                               'Welcome back!',
                               style: TextStyle(
-                                color: purple,
+                                color: SigninScreen.purple,
                                 fontSize: 24,
                                 fontWeight: FontWeight.bold,
                               ),
                             ),
 
                             const SizedBox(height: 30),
-                            //------------------------- Champ de l'adresse email
-                            _field('Email address', 'assets/email-outline.svg'),
+
+                            // Connected email controller
+                            _field(
+                              'Email address',
+                              'assets/email-outline.svg',
+                              controller: emailController,
+                            ),
 
                             const SizedBox(height: 25),
-                            //------------------------- Champ du mot de passe
+
+                            // Connected password controller
                             _field(
                               'Password',
                               'assets/lock.svg',
                               password: true,
+                              controller: passwordController,
                             ),
 
                             const SizedBox(height: 30),
@@ -91,19 +154,31 @@ class SigninScreen extends StatelessWidget {
                               width: 182,
                               height: 40,
                               child: ElevatedButton(
-                                onPressed: () {},
+                                // Execute login
+                                onPressed: isLoading ? null : handleLogin,
                                 style: ElevatedButton.styleFrom(
-                                  backgroundColor: purple,
+                                  backgroundColor: SigninScreen.purple,
                                   foregroundColor: Colors.white,
                                   shape: const StadiumBorder(),
                                 ),
-                                child: const Text(
-                                  'Log In',
-                                  style: TextStyle(
-                                    fontSize: 20,
-                                    fontWeight: FontWeight.bold,
-                                  ),
-                                ),
+
+                                // Loading indicator
+                                child: isLoading
+                                    ? const SizedBox(
+                                        width: 20,
+                                        height: 20,
+                                        child: CircularProgressIndicator(
+                                          color: Colors.white,
+                                          strokeWidth: 2,
+                                        ),
+                                      )
+                                    : const Text(
+                                        'Log In',
+                                        style: TextStyle(
+                                          fontSize: 20,
+                                          fontWeight: FontWeight.bold,
+                                        ),
+                                      ),
                               ),
                             ),
 
@@ -116,7 +191,7 @@ class SigninScreen extends StatelessWidget {
                                 Text(
                                   'Sign Up',
                                   style: TextStyle(
-                                    color: purple,
+                                    color: SigninScreen.purple,
                                     fontWeight: FontWeight.bold,
                                   ),
                                 ),
@@ -226,30 +301,37 @@ class SigninScreen extends StatelessWidget {
       ),
     );
   }
+}
 
-  static Widget _field(String hint, String icon, {bool password = false}) {
-    return TextField(
-      obscureText: password,
-      decoration: InputDecoration(
-        hintText: hint,
-        prefixIcon: Padding(
-          padding: const EdgeInsets.all(12),
-          child: SvgPicture.asset(
-            icon,
-            colorFilter: const ColorFilter.mode(
-              Color(0xFFA66AE1),
-              BlendMode.srcIn,
-            ),
+// added controller parameter
+Widget _field(
+  String hint,
+  String icon, {
+  bool password = false,
+  required TextEditingController controller,
+}) {
+  return TextField(
+    controller: controller,
+    obscureText: password,
+    decoration: InputDecoration(
+      hintText: hint,
+      prefixIcon: Padding(
+        padding: const EdgeInsets.all(12),
+        child: SvgPicture.asset(
+          icon,
+          colorFilter: const ColorFilter.mode(
+            Color(0xFFA66AE1),
+            BlendMode.srcIn,
           ),
         ),
-        filled: true,
-        fillColor: Colors.white,
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(35),
-          borderSide: BorderSide.none,
-        ),
-        contentPadding: const EdgeInsets.symmetric(vertical: 18),
       ),
-    );
-  }
+      filled: true,
+      fillColor: Colors.white,
+      border: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(35),
+        borderSide: BorderSide.none,
+      ),
+      contentPadding: const EdgeInsets.symmetric(vertical: 18),
+    ),
+  );
 }
