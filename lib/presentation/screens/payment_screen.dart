@@ -1,39 +1,174 @@
+import 'dart:convert';
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
+import 'package:http/http.dart' as http;
 import '../../domain/entities/booking_draft.dart';
 import '../../domain/entities/parking.dart';
-import 'package:flutter_svg/flutter_svg.dart';
+import 'booking_screen.dart';
 
 class PaymentScreen extends StatefulWidget {
-  const PaymentScreen({super.key});
+  final String? bookingId;
+  final String? token;
+  final BookingDraft? bookingDraft;
+
+  const PaymentScreen({
+    super.key,
+    this.bookingId,
+    this.token,
+    this.bookingDraft,
+  });
+
   @override
   State<PaymentScreen> createState() => _PaymentScreenState();
 }
 
 class _PaymentScreenState extends State<PaymentScreen> {
+  // Temporary fallback values for manual testing before auth/booking wiring.
+  static const String _manualBookingId = '';
+  static const String _manualToken = '';
+
 //-BookingDraft de test
-  BookingDraft bookingDraft = BookingDraft(
-    parking: Parking(
-      name: 'Parking de la Gare',
-      address: 'Boulevard Zerktouni, Oujda',
-      latitude: 34.6814,
-      longitude: -1.9086,
-      price: 5.0,
-      availableSpots: 8,
-      rating: 3.8,
-      image: 'assets/parking-gare.png',
-      spots: [],
-    ),
-    spot: 'B03',
-  );
+  late BookingDraft bookingDraft =
+      widget.bookingDraft ??
+      BookingDraft(
+        parking: Parking(
+          name: 'Parking de la Gare',
+          address: 'Boulevard Zerktouni, Oujda',
+          latitude: 34.6814,
+          longitude: -1.9086,
+          price: 5.0,
+          availableSpots: 8,
+          rating: 3.8,
+          image: 'assets/parking-gare.png',
+          spots: [],
+        ),
+        spot: 'B03',
+      );
 //------Durée de réservation
   int hours = 1;
   int minutes = 0;
 //------Sélection du mode de paiement
   bool isPaymentSelected = false;
+  bool isPaying = false;
+
+  String get _bookingId {
+    final args = ModalRoute.of(context)?.settings.arguments;
+    if (widget.bookingId != null && widget.bookingId!.isNotEmpty) {
+      return widget.bookingId!;
+    }
+    if (args is Map && args['bookingId'] is String) {
+      return args['bookingId'] as String;
+    }
+    return _manualBookingId;
+  }
+
+  String get _token {
+    final args = ModalRoute.of(context)?.settings.arguments;
+    if (widget.token != null && widget.token!.isNotEmpty) {
+      return widget.token!;
+    }
+    if (args is Map && args['token'] is String) {
+      return args['token'] as String;
+    }
+    return _manualToken;
+  }
+
 //------Calcul du prix total
-double calculateTotalPrice() {
-  return bookingDraft.parking.price * (hours + minutes / 60);
-}
+  double calculateTotalPrice() {
+    return bookingDraft.parking.price * (hours + minutes / 60);
+  }
+
+  Future<void> confirmPayment() async {
+    final bookingId = _bookingId;
+    final token = _token;
+
+    setState(() => isPaying = true);
+    try {
+      final response = await http.post(
+        Uri.parse('http://10.0.2.2:3000/api/payments'),
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer $token',
+        },
+        body: jsonEncode({
+          'bookingId': bookingId,
+          'outcome': 'success',
+        }),
+      );
+      final body = jsonDecode(response.body) as Map<String, dynamic>;
+      if (!mounted) return;
+      if (response.statusCode == 200) {
+        final data = body['data'] as Map<String, dynamic>;
+        final status = data['status'] as String;
+        if (status == 'SUCCESS') {
+          await showPaymentResult(
+            title: 'Payment confirmed',
+            message:
+                'Amount: ${data['amount']} DH\n'
+                'Transaction: ${data['transactionId']}\n'
+                'Confirmation: ${data['confirmation']}',
+            onConfirmed: () {
+              if (!mounted) return;
+              Navigator.of(context).pushReplacement(
+                MaterialPageRoute(
+                  builder: (_) => const BookingScreen(),
+                ),
+              );
+            },
+          );
+        } else {
+          await showPaymentResult(
+            title: 'Payment failed',
+            message: 'The simulated payment was declined. You can try again.',
+          );
+        }
+        return;
+      }
+      if (response.statusCode == 401) {
+        await showPaymentResult(
+          title: 'Session expired',
+          message: 'Sign in again to pay.',
+        );
+        return;
+      }
+      await showPaymentResult(
+        title: 'Payment error',
+        message: (body['message'] as String?) ?? 'Payment could not be completed',
+      );
+    } catch (_) {
+      if (!mounted) return;
+      await showPaymentResult(
+        title: 'Payment error',
+        message: 'The server could not be reached.',
+      );
+    } finally {
+      if (mounted) setState(() => isPaying = false);
+    }
+  }
+
+  Future<void> showPaymentResult({
+    required String title,
+    required String message,
+    VoidCallback? onConfirmed,
+  }) {
+    return showDialog<void>(
+      context: context,
+      barrierDismissible: onConfirmed == null,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(title),
+        content: Text(message),
+        actions: [
+          TextButton(
+            onPressed: () {
+              Navigator.of(dialogContext).pop();
+              onConfirmed?.call();
+            },
+            child: const Text('OK'),
+          ),
+        ],
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -58,7 +193,9 @@ double calculateTotalPrice() {
                   child: Row(
                     children: [
                       GestureDetector(
-                        onTap: () {},
+                        onTap: () {
+                          Navigator.maybePop(context);
+                        },
                         child: Icon(
                           Icons.arrow_back,
                           color: Colors.white,
@@ -419,7 +556,9 @@ double calculateTotalPrice() {
                         width: 292,
                         height: 84,
                         child: ElevatedButton(
-                          onPressed: isPaymentSelected ? () {} : null,
+                          onPressed: isPaymentSelected && !isPaying
+                              ? confirmPayment
+                              : null,
                           style: ElevatedButton.styleFrom(
                             backgroundColor: Color(0xFF4C00FF),
                             disabledBackgroundColor: Colors.grey,
@@ -430,21 +569,30 @@ double calculateTotalPrice() {
                               borderRadius: BorderRadius.circular(25),
                             ),
                           ),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Text(
-                                'Confirm & Pay',
-                                style: TextStyle(fontSize: 24),
-                              ),
-                              SizedBox(width: 10),
-                              SvgPicture.asset(
-                                'assets/lock.svg',
-                                width: 24,
-                                height: 24,
-                              ),
-                            ],
-                          ),
+                          child: isPaying
+                              ? const SizedBox(
+                                  width: 24,
+                                  height: 24,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2.5,
+                                    color: Colors.white,
+                                  ),
+                                )
+                              : Row(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    Text(
+                                      'Confirm & Pay',
+                                      style: TextStyle(fontSize: 24),
+                                    ),
+                                    SizedBox(width: 10),
+                                    SvgPicture.asset(
+                                      'assets/lock.svg',
+                                      width: 24,
+                                      height: 24,
+                                    ),
+                                  ],
+                                ),
                         ),
                       ),
 
