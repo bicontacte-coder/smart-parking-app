@@ -10,6 +10,7 @@ import 'dart:convert';
 import 'dart:async';
 import 'find_my_spot_screen.dart';
 import '../../domain/entities/parking_spot.dart';
+import '../../data/services/api.services.dart';
 
 class BookingScreen extends StatefulWidget {
   const BookingScreen({super.key});
@@ -27,43 +28,108 @@ class _BookingScreenState extends State<BookingScreen> {
     MapController mapController = MapController();
     LatLng? userPosition;
     StreamSubscription<Position>? positionSubscription;
-//- Réservation de test
-    Booking? currentBooking = Booking(
-      parking: Parking(
-        name: 'Parking de la Gare',
-        address: 'Boulevard Zerktouni, Oujda',
-        latitude: 34.6814,
-        longitude: -1.9086,
-        price: 5,
-        availableSpots: 8,
-        rating: 3.8,
-        image: 'assets/parking-gare.png',
-        spots: [
-        ParkingSpot(number: 'A01', isReserved: false),
-        ParkingSpot(number: 'A02', isReserved: true),
-        ParkingSpot(number: 'A03', isReserved: false),
-        ParkingSpot(number: 'A04', isReserved: false),
-        ParkingSpot(number: 'A05', isReserved: true),
-        ParkingSpot(number: 'A06', isReserved: false),
-        ParkingSpot(number: 'A07', isReserved: true),
-        ParkingSpot(number: 'A08', isReserved: true),
-        ParkingSpot(number: 'A09', isReserved: true),
-        ParkingSpot(number: 'A10', isReserved: true),
-        ParkingSpot(number: 'B01', isReserved: true),
-        ParkingSpot(number: 'B02', isReserved: false),
-        ParkingSpot(number: 'B03', isReserved: true),
-        ParkingSpot(number: 'B04', isReserved: true),
-        ParkingSpot(number: 'B05', isReserved: false),
-        ParkingSpot(number: 'B06', isReserved: false),
-        ParkingSpot(number: 'B07', isReserved: true),
-        ParkingSpot(number: 'B08', isReserved: true),
-        ParkingSpot(number: 'B09', isReserved: true),
-        ParkingSpot(number: 'B10', isReserved: true),],
+    Booking? currentBooking;
+    String? currentBookingId;
+    bool isCancelling = false;
+    bool isLoadingBooking = true;
+    String? bookingError;
+
+//--cancel Booking
+Future<void> cancelBooking() async {
+  if (currentBookingId == null || isCancelling) return;
+  setState(() => isCancelling = true);
+  try {
+    final token = await ApiService.getToken();
+    if (token == null) {
+      throw Exception('Session expired');
+    }
+    final response = await http.patch(
+      Uri.parse(
+        'http://10.0.2.2:3000/api/bookings/$currentBookingId/cancel',
       ),
-      spot: 'B03',
-      duration: 120,
-      totalPrice: 10,
+      headers: {'Authorization': 'Bearer $token'},
     );
+    final body = jsonDecode(response.body);
+    if (response.statusCode != 200) {
+      throw Exception(body['message']);
+    }
+    await positionSubscription?.cancel();
+    if (!mounted) return;
+    setState(() {
+      currentBooking = null;
+      currentBookingId = null;
+      routePoints.clear();
+    });
+  } catch (e) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(e.toString())),
+    );
+  } finally {
+    if (mounted) setState(() => isCancelling = false);
+  }
+}
+
+
+//-- Récupération de la réservation active
+Future<void> loadCurrentBooking() async {
+  try {
+    final response = await ApiService.get(
+      '/bookings/current',
+      authenticated: true,
+    );
+    final data = response['data'];
+    if (data == null) {
+      if (!mounted) return;
+      setState(() => isLoadingBooking = false);
+      return;
+    }
+    // Récupération des places du parking
+    final spotsResponse = await http.get(
+      Uri.parse(
+        'http://10.0.2.2:3000/api/parkings/${data['parking_id']}/spots',
+      ),
+    );
+    if (spotsResponse.statusCode != 200) {
+      throw Exception('Unable to load parking spots');
+    }
+    final List spotsData = jsonDecode(spotsResponse.body);
+    final spots = spotsData.map((s) => ParkingSpot.fromJson(s)).toList();
+    final reservedSpot = spots.firstWhere(
+      (s) => s.id == data['parking_spot_id'],
+    );
+    if (!mounted) return;
+    setState(() {
+      currentBookingId = data['booking_id'];
+      currentBooking = Booking(
+        parking: Parking(
+          id: data['parking_id'],
+          name: data['parking_name'],
+          address: data['parking_address'],
+          latitude: double.parse(data['latitude'].toString()),
+          longitude: double.parse(data['longitude'].toString()),
+          price: double.parse(data['price_per_hour'].toString()),
+          rating: double.parse(data['rating'].toString()),
+          image: data['image_url'],
+          availableSpots: spots.where((s) => !s.isUnavailable).length,
+          spots: spots,
+        ),
+        spot: reservedSpot.number,
+        duration: data['duration_minutes'],
+        totalPrice: double.parse(data['total_price'].toString()),
+      );
+      isLoadingBooking = false;
+    });
+  } catch (e) {
+    if (!mounted) return;
+    setState(() {
+      bookingError = e.toString();
+      isLoadingBooking = false;
+    });
+    return;
+  }
+  if (mounted) getUserPosition();
+}
   
 //--Get user position
   Future<void> getUserPosition() async {
@@ -209,8 +275,8 @@ void startTracking() {
   
   @override
   void initState() {
-  super.initState();
-  getUserPosition();
+    super.initState();
+    loadCurrentBooking();
   }
   
 //--Stop GPS Tracking
@@ -358,7 +424,9 @@ void startTracking() {
                               Positioned(
                                 child: Center(
                                   child: Text(
-                                    'No current booking',
+                                    isLoadingBooking
+                                      ? 'Loading...'
+                                      : bookingError ?? 'No current booking',
                                     style: TextStyle(
                                       color: Colors.white.withValues(alpha: 0.65),
                                       fontSize: 20,
@@ -431,6 +499,8 @@ void startTracking() {
                                           Flexible(
                                             child: Text(
                                               currentBooking!.parking.address,
+                                              maxLines: 1,
+                                              overflow: TextOverflow.ellipsis,
                                               style: TextStyle(fontSize: 12),
                                             ),
                                           ),
@@ -584,6 +654,7 @@ void startTracking() {
                               ),
 //*-----------------------------------------------------
 //*-------------------------------- Seecond Booking Details Container
+                                  if (currentBooking != null)
                                     Positioned(
                                       bottom: 10,
                                       left: 0,
@@ -740,7 +811,7 @@ void startTracking() {
                                               right: 0,
                                               child: Center(
                                                 child: GestureDetector(
-                                                  onTap: () {},
+                                                  onTap: cancelBooking,
                                                   child: Text(
                                                     'Cancel booking',
                                                     style: TextStyle(

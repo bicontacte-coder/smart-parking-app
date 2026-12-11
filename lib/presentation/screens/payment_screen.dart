@@ -11,12 +11,14 @@ class PaymentScreen extends StatefulWidget {
   final String? bookingId;
   final String? token;
   final BookingDraft? bookingDraft;
+  final String? parkingSpotId;
 
   const PaymentScreen({
     super.key,
     this.bookingId,
     this.token,
     this.bookingDraft,
+    this.parkingSpotId,
   });
 
   @override
@@ -83,12 +85,44 @@ class _PaymentScreenState extends State<PaymentScreen> {
     return bookingDraft.parking.price * (hours + minutes / 60);
   }
 
-  Future<void> confirmPayment() async {
-    final bookingId = _bookingId;
+Future<void> confirmPayment() async {
+  if (isPaying) return;
+  var bookingId = _bookingId;
+  setState(() => isPaying = true);
+  try {
     final token = await _resolveToken();
-
-    setState(() => isPaying = true);
-    try {
+    if (!mounted) return;
+    if (token.isEmpty) {
+      await showPaymentResult(
+        title: 'Session expired',
+        message: 'Sign in again to pay.',
+      );
+      return;
+    }
+    // Création de la réservation temporaire
+    if (bookingId.isEmpty) {
+      final bookingResponse = await http.post(
+        Uri.parse('http://10.0.2.2:3000/api/bookings'),
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer $token',
+        },
+        body: jsonEncode({
+          'parkingSpotId': widget.parkingSpotId,
+          'durationMinutes': hours * 60 + minutes,
+        }),
+      );
+      final bookingData = jsonDecode(bookingResponse.body);
+      if (!mounted) return;
+      if (bookingResponse.statusCode != 201) {
+        await showPaymentResult(
+          title: 'Booking failed',
+          message: bookingData['message'] ?? 'Booking failed',
+        );
+        return;
+      }
+      bookingId = bookingData['data']['id'];
+    }
       final response = await http.post(
         Uri.parse('http://10.0.2.2:3000/api/payments'),
         headers: {

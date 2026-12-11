@@ -374,6 +374,11 @@ export async function getCurrentBooking({ userId }) {
       p.id AS parking_id,
       p.name AS parking_name,
       p.address AS parking_address,
+      p.latitude,
+      p.longitude,
+      p.price_per_hour,
+      p.rating,
+      p.image_url,
       s.id AS parking_spot_id,
       s.spot_number
       FROM bookings b

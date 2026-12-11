@@ -6,6 +6,8 @@ import 'dart:async';
 import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'package:web_socket_channel/web_socket_channel.dart';
+import 'payment_screen.dart';
+import '../../domain/entities/booking_draft.dart';
 
 class SelectParkingSpotScreen extends StatefulWidget {
   final Parking parking;
@@ -440,7 +442,21 @@ void dispose() {
                                     width: 172,
                                     height: 35,
                                     child: ElevatedButton(
-                                      onPressed: selectedSpot == null ? null : () {},
+                                      onPressed: selectedSpot == null ? null : () {
+                                          final spot = selectedSpot!;
+                                          Navigator.push(
+                                            context,
+                                            MaterialPageRoute(
+                                              builder: (_) => PaymentScreen(
+                                                parkingSpotId: spot.id,
+                                                bookingDraft: BookingDraft(
+                                                  parking: parking,
+                                                  spot: spot.number,
+                                                ),
+                                              ),
+                                            ),
+                                          );
+                                        },
                                       style: ElevatedButton.styleFrom(
                                         backgroundColor: Color(0xFF4C00FF),
                                         foregroundColor: Colors.white,

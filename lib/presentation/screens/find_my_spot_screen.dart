@@ -15,7 +15,7 @@ Widget buildParkingSpot(ParkingSpot spot, String reservedSpot) {
     spotColor = Color(0xFF6200EE).withValues(alpha: 0.55);
     spotIcon = 'assets/spot-selected.svg';
     textColor = Colors.white;
-  } else if (spot.isReserved) {
+  } else if (spot.isUnavailable) {
     spotColor = Color(0xFFD1C6DB).withValues(alpha: 0.55);
     spotIcon = 'assets/spot-occupied.svg';
   } else {
