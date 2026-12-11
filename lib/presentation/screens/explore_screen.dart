@@ -11,7 +11,8 @@ import 'package:web_socket_channel/web_socket_channel.dart';
 import 'select_parking_spot_screen.dart';
 
 class ExploreScreen extends StatefulWidget {
-  const ExploreScreen({super.key});
+  final VoidCallback? onReady;
+  const ExploreScreen({super.key, this.onReady});
   @override
   State<ExploreScreen> createState() { 
     return _ExploreScreenState();
@@ -65,6 +66,7 @@ Future<void> getParkings(double lat, double lon) async {
       setState(() {
         parkings = data.map((p) => Parking.fromJson(p)).toList();
       });
+      widget.onReady?.call();
     }
   } catch (e) {
     debugPrint('Error loading parkings: $e');
@@ -105,6 +107,11 @@ Future<void> getUserPosition() async {
       position.latitude,
       position.longitude,
     );
+  });
+  //-- Centrage de la carte sur la position GPS
+  WidgetsBinding.instance.addPostFrameCallback((_) {
+    if (!mounted || userPosition == null) return;
+    mapController.move(userPosition!, 13.5);
   });
   await getParkings(position.latitude, position.longitude);
 }

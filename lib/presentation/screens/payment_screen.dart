@@ -6,6 +6,8 @@ import '../../data/services/api.services.dart';
 import '../../domain/entities/booking_draft.dart';
 import '../../domain/entities/parking.dart';
 import 'booking_screen.dart';
+import 'payment_status_screen.dart';
+import 'booking_screen.dart';
 
 class PaymentScreen extends StatefulWidget {
   final String? bookingId;
@@ -53,6 +55,40 @@ class _PaymentScreenState extends State<PaymentScreen> {
 //------Sélection du mode de paiement
   bool isPaymentSelected = false;
   bool isPaying = false;
+void _showPaymentLoadingScreen() {
+  Navigator.of(context).push(
+    PageRouteBuilder(
+      pageBuilder: (_, __, ___) => const PaymentStatusScreen(
+        type: PaymentStatusType.loading,
+        title: 'Processing payment',
+        subtitle: 'Please wait a moment...',
+      ),
+      transitionDuration: Duration.zero,
+      reverseTransitionDuration: Duration.zero,
+    ),
+  );
+}
+
+void _replaceLoadingWithStatus({
+  required PaymentStatusType type,
+  required String title,
+  required String subtitle,
+  VoidCallback? onComplete,
+}) {
+  Navigator.of(context).pushReplacement(
+    PageRouteBuilder(
+      pageBuilder: (_, __, ___) => PaymentStatusScreen(
+        type: type,
+        title: title,
+        subtitle: subtitle,
+        onComplete: onComplete,
+      ),
+      transitionDuration: Duration.zero,
+      reverseTransitionDuration: Duration.zero,
+    ),
+  );
+}
+
 
   String get _bookingId {
     final args = ModalRoute.of(context)?.settings.arguments;
@@ -88,18 +124,59 @@ class _PaymentScreenState extends State<PaymentScreen> {
 Future<void> confirmPayment() async {
   if (isPaying) return;
   var bookingId = _bookingId;
+  final navigator = Navigator.of(context);
   setState(() => isPaying = true);
+
+  _showPaymentLoadingScreen();
+  final loadingDelay = Future.delayed(const Duration(seconds: 3));
+
+  //---------- Affichage du résultat
+  Future<void> showResult({
+    required bool success,
+    required String title,
+    required String message,
+    bool checkBooking = false,
+  }) async {
+    await loadingDelay;
+    if (!mounted || !navigator.mounted) return;
+
+    _replaceLoadingWithStatus(
+      type: success
+          ? PaymentStatusType.success
+          : PaymentStatusType.failed,
+      title: title,
+      subtitle: message,
+      onComplete: () {
+        if (!navigator.mounted) return;
+        if (success || checkBooking) {
+          navigator.pushAndRemoveUntil(
+            MaterialPageRoute(
+              builder: (_) => const BookingScreen(),
+            ),
+            (route) => route.isFirst,
+          );
+        } else {
+          navigator.pop();
+          if (navigator.canPop()) navigator.pop();
+        }
+      },
+    );
+  }
+
   try {
     final token = await _resolveToken();
     if (!mounted) return;
+
     if (token.isEmpty) {
-      await showPaymentResult(
+      await showResult(
+        success: false,
         title: 'Session expired',
         message: 'Sign in again to pay.',
       );
       return;
     }
-    // Création de la réservation temporaire
+
+    //---------- Création de la réservation temporaire
     if (bookingId.isEmpty) {
       final bookingResponse = await http.post(
         Uri.parse('http://10.0.2.2:3000/api/bookings'),
@@ -112,102 +189,61 @@ Future<void> confirmPayment() async {
           'durationMinutes': hours * 60 + minutes,
         }),
       );
+
       final bookingData = jsonDecode(bookingResponse.body);
       if (!mounted) return;
+
       if (bookingResponse.statusCode != 201) {
-        await showPaymentResult(
-          title: 'Booking failed',
-          message: bookingData['message'] ?? 'Booking failed',
+        await showResult(
+          success: false,
+          title: 'Booking Failed',
+          message: bookingData['message'] ?? 'Booking failed.',
         );
         return;
       }
+
       bookingId = bookingData['data']['id'];
     }
-      final response = await http.post(
-        Uri.parse('http://10.0.2.2:3000/api/payments'),
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': 'Bearer $token',
-        },
-        body: jsonEncode({
-          'bookingId': bookingId,
-          'outcome': 'success',
-        }),
-      );
-      final body = jsonDecode(response.body) as Map<String, dynamic>;
-      if (!mounted) return;
-      if (response.statusCode == 200) {
-        final data = body['data'] as Map<String, dynamic>;
-        final status = data['status'] as String;
-        if (status == 'SUCCESS') {
-          await showPaymentResult(
-            title: 'Payment confirmed',
-            message:
-                'Amount: ${data['amount']} DH\n'
-                'Transaction: ${data['transactionId']}\n'
-                'Confirmation: ${data['confirmation']}',
-            onConfirmed: () {
-              if (!mounted) return;
-              Navigator.of(context).pushReplacement(
-                MaterialPageRoute(
-                  builder: (_) => const BookingScreen(),
-                ),
-              );
-            },
-          );
-        } else {
-          await showPaymentResult(
-            title: 'Payment failed',
-            message: 'The simulated payment was declined. You can try again.',
-          );
-        }
-        return;
-      }
-      if (response.statusCode == 401) {
-        await showPaymentResult(
-          title: 'Session expired',
-          message: 'Sign in again to pay.',
-        );
-        return;
-      }
-      await showPaymentResult(
-        title: 'Payment error',
-        message: (body['message'] as String?) ?? 'Payment could not be completed',
-      );
-    } catch (_) {
-      if (!mounted) return;
-      await showPaymentResult(
-        title: 'Payment error',
-        message: 'The server could not be reached.',
-      );
-    } finally {
-      if (mounted) setState(() => isPaying = false);
-    }
-  }
 
-  Future<void> showPaymentResult({
-    required String title,
-    required String message,
-    VoidCallback? onConfirmed,
-  }) {
-    return showDialog<void>(
-      context: context,
-      barrierDismissible: onConfirmed == null,
-      builder: (dialogContext) => AlertDialog(
-        title: Text(title),
-        content: Text(message),
-        actions: [
-          TextButton(
-            onPressed: () {
-              Navigator.of(dialogContext).pop();
-              onConfirmed?.call();
-            },
-            child: const Text('OK'),
-          ),
-        ],
-      ),
+    //---------- Paiement simulé
+    final response = await http.post(
+      Uri.parse('http://10.0.2.2:3000/api/payments'),
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': 'Bearer $token',
+      },
+      body: jsonEncode({
+        'bookingId': bookingId,
+        'outcome': 'success',
+      }),
     );
+
+    final body = jsonDecode(response.body) as Map<String, dynamic>;
+    if (!mounted) return;
+
+    final success = response.statusCode == 200 &&
+        body['data']?['status'] == 'SUCCESS';
+
+    await showResult(
+      success: success,
+      title: success ? 'Payment Successful' : 'Payment Failed',
+      message: success
+          ? 'Your parking spot is reserved.'
+          : body['message'] ?? 'Payment could not be completed.',
+      checkBooking: response.statusCode >= 500,
+    );
+  } catch (_) {
+    if (!mounted) return;
+    await showResult(
+      success: false,
+      title: 'Connection Error',
+      message: 'Check My Booking before trying again.',
+      checkBooking: true,
+    );
+  } finally {
+    if (mounted) setState(() => isPaying = false);
   }
+}
 
   @override
   Widget build(BuildContext context) {
