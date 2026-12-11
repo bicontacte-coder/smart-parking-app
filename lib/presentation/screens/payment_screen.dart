@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:http/http.dart' as http;
+import '../../data/services/api.services.dart';
 import '../../domain/entities/booking_draft.dart';
 import '../../domain/entities/parking.dart';
 import 'booking_screen.dart';
@@ -62,13 +63,17 @@ class _PaymentScreenState extends State<PaymentScreen> {
     return _manualBookingId;
   }
 
-  String get _token {
+  Future<String> _resolveToken() async {
     final args = ModalRoute.of(context)?.settings.arguments;
     if (widget.token != null && widget.token!.isNotEmpty) {
       return widget.token!;
     }
     if (args is Map && args['token'] is String) {
       return args['token'] as String;
+    }
+    final sessionToken = await ApiService.getToken();
+    if (sessionToken != null && sessionToken.isNotEmpty) {
+      return sessionToken;
     }
     return _manualToken;
   }
@@ -80,7 +85,7 @@ class _PaymentScreenState extends State<PaymentScreen> {
 
   Future<void> confirmPayment() async {
     final bookingId = _bookingId;
-    final token = _token;
+    final token = await _resolveToken();
 
     setState(() => isPaying = true);
     try {
