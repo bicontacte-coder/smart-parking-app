@@ -5,6 +5,10 @@ import 'package:flutter_svg/flutter_svg.dart';
 import '../../domain/entities/parking.dart';
 import 'package:geolocator/geolocator.dart';
 
+// Pages d'authentification
+import 'signin_screen.dart';
+import 'signup_screen.dart';
+
 class ExploreScreen extends StatefulWidget {
   const ExploreScreen({super.key});
   @override
@@ -101,7 +105,7 @@ void initState() {
               child: Stack(
                 children: [
 //*--------------- Bottom Navigator Bar -----------
-                  Positioned(
+              /*    Positioned(
                     bottom: 12,
                     left: 0,
                     right: 0,
@@ -187,7 +191,7 @@ void initState() {
                           ],
                         ),
                     ),
-                  ),
+                  ),*/
 //*------------------------------------------------
 //*--------------- Map Container- -----------------
                   Positioned(
@@ -411,37 +415,102 @@ void initState() {
                                   ],
                                 ),
                               ),
-//--------------------------- Book Now Button
-                              Positioned(
-                                bottom: 12,
-                                left: 10,
-                                child: Container(
-                                  width: 170,
-                                  height: 35,
-                                  decoration: BoxDecoration(
-                                    color: Color(0xFF5100F5),
-                                    borderRadius: BorderRadius.circular(30),
-                                  ),
-                                  child: Row(
-                                    mainAxisAlignment: MainAxisAlignment.center,
-                                    children: [
-                                      SvgPicture.asset(
-                                        'assets/booking_icon.svg',
-                                        width: 24,
-                                        height: 24,
-                                      ),
-                                      SizedBox(width: 10),
-                                      Text(
-                                        'Book now',
-                                        style: TextStyle(
-                                          color: Colors.white,
-                                          fontSize: 14,
+
+                             
+ // --------------------------- Book Now Button
+              Positioned(
+                      bottom: 12,
+                      left: 10,
+                      child: GestureDetector(
+                    
+                        // Détecter le clic sur le bouton Book Now
+                        onTap: () {
+                    
+                          // Afficher une boîte de dialogue
+                          // pour demander à l'utilisateur de se connecter
+                          showDialog(
+                            context: context,
+                            builder: (dialogContext) {
+                              return AlertDialog(
+                                title: const Text('Authentication required'),
+                    
+                                content: const Text(
+                                  'Please log in or create an account '
+                                  'before booking a parking spot.',
+                                ),
+                    
+                                actions: [
+                    
+                                  // Bouton Sign In
+                                  TextButton(
+                                    onPressed: () {
+                                      Navigator.pop(dialogContext);
+                    
+                                      Navigator.push(
+                                        context,
+                                        MaterialPageRoute(
+                                          builder: (context) => const SigninScreen(),
                                         ),
-                                      ),
-                                    ],
+                                      );
+                                    },
+                                    child: const Text('Log In'),
                                   ),
+                    
+                                  // Bouton Sign Up
+                                  ElevatedButton(
+                                    onPressed: () {
+                                      Navigator.pop(dialogContext);
+                    
+                                     Navigator.push(
+                                       context,
+                                       MaterialPageRoute(
+                                         builder: (context) => SignupScreen(
+                                           selectedParking: selectedParking,
+                                         ),
+                                       ),
+);
+                                    },
+                                    child: const Text('Sign Up'),
+                                  ),
+                                ],
+                              );
+                            },
+                          );
+                        },
+                    
+                        // Design du bouton
+                        child: Container(
+                          width: 170,
+                          height: 35,
+                          decoration: BoxDecoration(
+                            color: const Color(0xFF5100F5),
+                            borderRadius: BorderRadius.circular(30),
+                          ),
+                    
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              SvgPicture.asset(
+                                'assets/booking_icon.svg',
+                                width: 24,
+                                height: 24,
+                              ),
+                    
+                              const SizedBox(width: 10),
+                    
+                              const Text(
+                                'Book now',
+                                style: TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 14,
                                 ),
                               ),
+                            ],
+                          ),
+                        ),
+  ),
+),
+
 //--------------------------- Parking price
                               Positioned(
                                 bottom: 18,

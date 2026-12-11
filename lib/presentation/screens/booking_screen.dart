@@ -237,7 +237,7 @@ void startTracking() {
             child: Stack(
                 children: [
 //*--------------- Bottom Navigator Bar -----------
-                  Positioned(
+                /*  Positioned(
                     bottom: 12,
                     left: 0,
                     right: 0,
@@ -323,7 +323,7 @@ void startTracking() {
                           ],
                         ),
                     ),
-                  ),
+                  ),*/
 //*------------------------------------------------
                   // Current Booking Title
                   Positioned(

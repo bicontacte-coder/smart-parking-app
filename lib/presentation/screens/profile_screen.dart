@@ -16,12 +16,9 @@ class ProfileScreen extends StatelessWidget {
       body: Container(
         decoration: const BoxDecoration(
           gradient: LinearGradient(
-                  begin: Alignment(-0.45, -0.05),
-                  end: Alignment(0.94, 0.05),
-                  colors: [
-                    Color(0xFF712DF5),
-                    Color(0xFF8B13D0),
-                  ],
+            begin: Alignment(-0.45, -0.05),
+            end: Alignment(0.94, 0.05),
+            colors: [Color(0xFF712DF5), Color(0xFF8B13D0)],
           ),
         ),
 
@@ -30,17 +27,14 @@ class ProfileScreen extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.start,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-//--------- Tite My Profile
+            //--------- Tite My Profile
             const Text(
               "My Profile",
-              style: TextStyle(
-                fontSize: 32,
-                color: Colors.white,
-              ),
+              style: TextStyle(fontSize: 32, color: Colors.white),
             ),
 
             const SizedBox(height: 15),
-//--------- Main Container
+            //--------- Main Container
             Container(
               width: double.infinity,
               height: 553,
@@ -98,7 +92,7 @@ class ProfileScreen extends StatelessWidget {
                             ),
 
                             const SizedBox(height: 8),
-//------------------------- Champ de Full Name 
+                            //------------------------- Champ de Full Name
                             Row(
                               children: [
                                 SvgPicture.asset(
@@ -141,7 +135,7 @@ class ProfileScreen extends StatelessWidget {
                             ),
 
                             const SizedBox(height: 8),
-//------------------------- Champ de Email addresse
+                            //------------------------- Champ de Email addresse
                             Row(
                               children: [
                                 SvgPicture.asset(
@@ -166,7 +160,7 @@ class ProfileScreen extends StatelessWidget {
                   ),
 
                   SizedBox(height: 15),
-//--------------- Log out Button
+                  //--------------- Log out Button
                   Container(
                     width: 182,
                     height: 40,
@@ -205,8 +199,11 @@ class ProfileScreen extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
 //--- Bottom Navigator Bar
-      bottomNavigationBar: _bottomBar(),
+   /*   bottomNavigationBar: _bottomBar(),
     );
   }
 
@@ -261,4 +258,4 @@ class _NavItem extends StatelessWidget {
       ],
     );
   }
-}
+} */

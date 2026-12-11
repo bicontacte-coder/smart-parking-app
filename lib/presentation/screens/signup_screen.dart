@@ -1,8 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'main_navigation_screen.dart';
+import '../../domain/entities/parking.dart';
+
 
 class SignupScreen extends StatelessWidget {
-  const SignupScreen({super.key});
+  // Parking choisi avant l'inscription
+  final Parking? selectedParking;
+
+  const SignupScreen({
+    super.key,
+    this.selectedParking,
+  });
 
   static const purple = Color(0xFF6500FF);
   static const lavender = Color(0xFFF3E8FC);
@@ -104,24 +113,58 @@ class SignupScreen extends StatelessWidget {
                             _field('Confirm password', 'assets/lock.svg', password: true),
 
                             const SizedBox(height: 35),
-//------------------------- Bouton Sign Up
-                            _button('Sign Up'),
+       //-------------------------  Sign Up
+     //----------------- Bouton Sign Up avec navigation vers MainNavigationScreen
+                               SizedBox(
+                                 width: 182,
+                                 height: 40,
+                                 child: ElevatedButton(
+                                   onPressed: () {
+                                     Navigator.pushReplacement(
+                                       context,
+                                       MaterialPageRoute(
+                                         builder: (context) => const MainNavigationScreen(),
+                                       ),
+                                     );
+                                   },
+                                   style: ElevatedButton.styleFrom(
+                                     backgroundColor: purple,
+                                     foregroundColor: Colors.white,
+                                     shape: const StadiumBorder(),
+                                   ),
+                                   child: const Text(
+                                     'Sign Up',
+                                     style: TextStyle(
+                                       fontSize: 20,
+                                       fontWeight: FontWeight.bold,
+                                     ),
+                                   ),
+                                 ),
+                               ),
 
                             const SizedBox(height: 10),
 //------------------------- Lien vers Sign In
-                            const Wrap(
-                              alignment: WrapAlignment.center,
-                              children: [
-                                Text('Already have an account? '),
-                                Text(
-                                  'Log In',
-                                  style: TextStyle(
-                                    color: purple,
-                                    fontWeight: FontWeight.bold,
-                                  ),
+
+                             Row(
+                           mainAxisAlignment: MainAxisAlignment.center,
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Text("Already have an account?"),
+//------------------------- Add navigation between Sign Up and Sign In                            
+                            TextButton(
+                              onPressed: () {
+                                Navigator.pop(context);
+                              },
+                              child: Text(
+                                "Sign In",
+                                style: TextStyle(
+                                  color: purple,
+                                  fontWeight: FontWeight.bold,
                                 ),
-                              ],
+                              ),
                             ),
+                          ],
+                        ),
                           ],
                         ),
                       ),
@@ -130,7 +173,7 @@ class SignupScreen extends StatelessWidget {
                 ),
               ),
 //*--------------- Bottom Navigator Bar -----------
-              Positioned(
+             /* Positioned(
                 bottom: 12,
                 left: 0,
                 right: 0,
@@ -217,7 +260,7 @@ class SignupScreen extends StatelessWidget {
                       ],
                     ),
                 ),
-              ),
+              ), */
 //*------------------------------------------------
             ],
           ),
@@ -256,7 +299,7 @@ class SignupScreen extends StatelessWidget {
     );
   }
 
-  static Widget _button(String text) {
+/*  static Widget _button(String text) {
     return SizedBox(
       width: 182,
       height: 40,
@@ -276,5 +319,5 @@ class SignupScreen extends StatelessWidget {
         ),
       ),
     );
-  }
+  } */
 }

@@ -122,7 +122,9 @@ class HistoryScreen extends StatelessWidget {
           ],
         ),
       ),
-      bottomNavigationBar: _bottomBar(),
+    );
+  }}
+     /* bottomNavigationBar: _bottomBar(),
     );
   }
 //--Bottom Navigator Bar
@@ -179,4 +181,4 @@ class _NavItem extends StatelessWidget {
       ],
     );
   }
-}
+} */

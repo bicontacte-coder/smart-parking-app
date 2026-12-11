@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'signup_screen.dart';
+import 'main_navigation_screen.dart';
+
 
 class SigninScreen extends StatelessWidget {
   const SigninScreen({super.key});
@@ -13,12 +16,9 @@ class SigninScreen extends StatelessWidget {
       body: Container(
         decoration: const BoxDecoration(
           gradient: LinearGradient(
-                  begin: Alignment(-0.45, -0.05),
-                  end: Alignment(0.94, 0.05),
-                  colors: [
-                    Color(0xFF712DF5),
-                    Color(0xFF8B13D0),
-                  ],
+            begin: Alignment(-0.45, -0.05),
+            end: Alignment(0.94, 0.05),
+            colors: [Color(0xFF712DF5), Color(0xFF8B13D0)],
           ),
         ),
         child: SafeArea(
@@ -30,14 +30,14 @@ class SigninScreen extends StatelessWidget {
                   child: Column(
                     children: [
                       const SizedBox(height: 35),
-//--------------------Tite Log In
+                      //--------------------Tite Log In
                       const Text(
                         'Log In',
                         style: TextStyle(color: Colors.white, fontSize: 32),
                       ),
 
                       const SizedBox(height: 25),
-//------------------- Sous-titre 
+                      //------------------- Sous-titre
                       const Text(
                         'Log in to your Smart Parking account.',
                         textAlign: TextAlign.center,
@@ -49,7 +49,7 @@ class SigninScreen extends StatelessWidget {
                       ),
 
                       const SizedBox(height: 30),
-//------------------- Conteneur du formulaire
+                      //------------------- Conteneur du formulaire
                       Container(
                         width: double.infinity,
                         padding: const EdgeInsets.all(22),
@@ -77,20 +77,33 @@ class SigninScreen extends StatelessWidget {
                             ),
 
                             const SizedBox(height: 30),
-//------------------------- Champ de l'adresse email
+                            //------------------------- Champ de l'adresse email
                             _field('Email address', 'assets/email-outline.svg'),
 
                             const SizedBox(height: 25),
-//------------------------- Champ du mot de passe
-                            _field('Password', 'assets/lock.svg', password: true),
+                            //------------------------- Champ du mot de passe
+                            _field(
+                              'Password',
+                              'assets/lock.svg',
+                              password: true,
+                            ),
 
                             const SizedBox(height: 30),
-//------------------------- Bouton Log in
+                            //------------------------- Bouton Log in
                             SizedBox(
                               width: 182,
                               height: 40,
                               child: ElevatedButton(
-                                onPressed: () {},
+                                //----- Vers Explore page (Home page )
+                                onPressed: () {
+                                   Navigator.pushReplacement(
+                                   context,
+                                    MaterialPageRoute(
+                                    builder: (context) => const MainNavigationScreen(),
+                                 ),
+                               );
+                               //----------------
+                                },
                                 style: ElevatedButton.styleFrom(
                                   backgroundColor: purple,
                                   foregroundColor: Colors.white,
@@ -107,16 +120,28 @@ class SigninScreen extends StatelessWidget {
                             ),
 
                             const SizedBox(height: 25),
-//------------------------- Lien vers Sign Up
-                            const Wrap(
-                              alignment: WrapAlignment.center,
+                            //------------------------- Lien vers Sign Up
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              mainAxisSize: MainAxisSize.min,
                               children: [
-                                Text("Don't have an account? "),
-                                Text(
-                                  'Sign Up',
-                                  style: TextStyle(
-                                    color: purple,
-                                    fontWeight: FontWeight.bold,
+                                const Text("Don't have an account?"),
+                                TextButton(
+                                  onPressed: () {
+                                    Navigator.push(
+                                      context,
+                                      MaterialPageRoute(
+                                        builder: (context) =>
+                                            const SignupScreen(),
+                                      ),
+                                    );
+                                  },
+                                  child: Text(
+                                    "Sign Up",
+                                    style: TextStyle(
+                                      color: purple,
+                                      fontWeight: FontWeight.bold,
+                                    ),
                                   ),
                                 ),
                               ],
@@ -129,8 +154,8 @@ class SigninScreen extends StatelessWidget {
                 ),
               ),
 
-//*--------------- Bottom Navigator Bar -----------
-              Positioned(
+              //*--------------- Bottom Navigator Bar -----------
+           /*   Positioned(
                 bottom: 12,
                 left: 0,
                 right: 0,
@@ -141,84 +166,85 @@ class SigninScreen extends StatelessWidget {
                     color: Colors.white.withValues(alpha: 0.3),
                     borderRadius: BorderRadius.circular(35),
                   ),
-                child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceAround,
-                      children: [
-//--------------------- Profil Button 
-                        Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Container(
-                              width: 55,
-                              height: 30,
-                              decoration: BoxDecoration(
-                                color: Color(0xFF5100F5),
-                                borderRadius: BorderRadius.circular(10),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceAround,
+                    children: [
+                      //--------------------- Profil Button
+                      Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Container(
+                            width: 55,
+                            height: 30,
+                            decoration: BoxDecoration(
+                              color: Color(0xFF5100F5),
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                            child: Center(
+                              child: SvgPicture.asset(
+                                'assets/profile_icon.svg',
+                                width: 24,
+                                height: 24,
                               ),
-                              child: Center(
-                                child: SvgPicture.asset(
-                                  'assets/profile_icon.svg',
-                                  width: 24,
-                                  height: 24,
-                                ),
-                              ),
                             ),
-                            Text(
-                              'Profile',
-                              style: TextStyle(color: Color(0xFF5100F5)),
-                            ),
-                          ],
-                        ),
-//--------------------- History Button 
-                        Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            SvgPicture.asset(
-                              'assets/history_icon.svg',
-                              width: 24,
-                              height: 24,
-                            ),
-                            Text(
-                              'History',
-                              style: TextStyle(color: Colors.white),
-                            ),
-                          ],
-                        ),
-//--------------------- My Booking Button
-                        Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            SvgPicture.asset(
-                              'assets/booking_icon.svg',
-                              width: 24,
-                              height: 24,
-                            ),
-                            Text(
-                              'My Booking',
-                              style: TextStyle(color: Colors.white),
-                            ),
-                          ],
-                        ),
-//--------------------- Explore Button
-                        Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            SvgPicture.asset(
-                              'assets/explore_icon.svg',
-                              width: 24,
-                              height: 24,
-                            ),
-                            Text(
-                              'Explore',
-                              style: TextStyle(color: Colors.white),
-                            ),
-                          ],
-                        ),
-                      ],
-                    ),
+                          ),
+                          Text(
+                            'Profile',
+                            style: TextStyle(color: Color(0xFF5100F5)),
+                          ),
+                        ],
+                      ),
+                      //--------------------- History Button
+                      Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          SvgPicture.asset(
+                            'assets/history_icon.svg',
+                            width: 24,
+                            height: 24,
+                          ),
+                          Text(
+                            'History',
+                            style: TextStyle(color: Colors.white),
+                          ),
+                        ],
+                      ),
+                      //--------------------- My Booking Button
+                      Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          SvgPicture.asset(
+                            'assets/booking_icon.svg',
+                            width: 24,
+                            height: 24,
+                          ),
+                          Text(
+                            'My Booking',
+                            style: TextStyle(color: Colors.white),
+                          ),
+                        ],
+                      ),
+                      //--------------------- Explore Button
+                      Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          SvgPicture.asset(
+                            'assets/explore_icon.svg',
+                            width: 24,
+                            height: 24,
+                          ),
+                          Text(
+                            'Explore',
+                            style: TextStyle(color: Colors.white),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-//*------------------------------------------------
+              ),*/
+              //*------------------------------------------------ 
+              
             ],
           ),
         ),
@@ -251,5 +277,4 @@ class SigninScreen extends StatelessWidget {
       ),
     );
   }
-
 }
