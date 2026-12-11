@@ -85,4 +85,29 @@ class ApiService {
 
     return decoded;
   }
+
+  // Generic PATCH request
+  static Future<Map<String, dynamic>> patch(
+    String endpoint, {
+    required Map<String, dynamic> body,
+    bool authenticated = false,
+  }) async {
+    final headers = <String, String>{'Content-Type': 'application/json'};
+
+    if (authenticated) {
+      final token = await getToken();
+
+      if (token != null) {
+        headers['authorization'] = 'Bearer $token';
+      }
+    }
+
+    final response = await http.patch(
+      Uri.parse('${ApiConstants.baseUrl}$endpoint'),
+      headers: headers,
+      body: jsonEncode(body),
+    );
+
+    return _handleResponse(response);
+  }
 }
