@@ -1,11 +1,81 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import '../../data/services/auth_service.dart';
 
-class SignupScreen extends StatelessWidget {
+class SignupScreen extends StatefulWidget {
   const SignupScreen({super.key});
 
+  @override
+  State<SignupScreen> createState() => _SignupScreenState();
+}
+
+class _SignupScreenState extends State<SignupScreen> {
   static const purple = Color(0xFF6500FF);
   static const lavender = Color(0xFFF3E8FC);
+  //---------- Controleurs du formulaire
+  final fullNameController = TextEditingController();
+  final emailController = TextEditingController();
+  final passwordController = TextEditingController();
+  final confirmPasswordController = TextEditingController();
+  bool isRegistering = false;
+  @override
+  void dispose() {
+    fullNameController.dispose();
+    emailController.dispose();
+    passwordController.dispose();
+    confirmPasswordController.dispose();
+    super.dispose();
+  }
+//-- Inscription via API
+Future<void> handleRegister() async {
+  if (isRegistering) return;
+  final fullName = fullNameController.text.trim();
+  final email = emailController.text.trim();
+  final password = passwordController.text;
+  final confirmPassword = confirmPasswordController.text;
+  if (fullName.isEmpty || email.isEmpty ||
+      password.isEmpty || confirmPassword.isEmpty) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text('Please fill in all fields'),
+      ),
+    );
+    return;
+  }
+  if (password != confirmPassword) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text('Passwords do not match'),
+      ),
+    );
+    return;
+  }
+  setState(() => isRegistering = true);
+  try {
+    await AuthService.register(
+      fullName: fullName,
+      email: email,
+      password: password,
+    );
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text('Account created successfully. Please log in.'),
+      ),
+    );
+    Navigator.pop(context);
+  } catch (error) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(error.toString())),
+    );
+  } finally {
+    if (mounted) {
+      setState(() => isRegistering = false);
+    }
+  }
+}
+
 
   @override
   Widget build(BuildContext context) {
@@ -88,20 +158,24 @@ class SignupScreen extends StatelessWidget {
 
                             const SizedBox(height: 15),
 //------------------------- Champ du nom complet
-                            _field('Full name', 'assets/user-outline.svg'),
+                            _field('Full name', 'assets/user-outline.svg',
+                                    controller: fullNameController),
 
                             const SizedBox(height: 15),
 //------------------------- Champ du email
-                            _field('Email address', 'assets/email-outline.svg'),
+                            _field('Email address', 'assets/email-outline.svg',
+                                    controller: emailController),
 
                             const SizedBox(height: 15),
 //------------------------- Champ du password
-                            _field('Password', 'assets/lock.svg', password: true),
+                            _field('Password', 'assets/lock.svg',
+                                    password: true, controller: passwordController),
                             
 
                             const SizedBox(height: 15),
 //------------------------- Champ du confirme password
-                            _field('Confirm password', 'assets/lock.svg', password: true),
+                            _field('Confirm password', 'assets/lock.svg',
+                                    password: true, controller: confirmPasswordController),
 
                             const SizedBox(height: 35),
 //------------------------- Bouton Sign Up
@@ -109,19 +183,25 @@ class SignupScreen extends StatelessWidget {
 
                             const SizedBox(height: 10),
 //------------------------- Lien vers Sign In
-                            const Wrap(
+                            Wrap(
                               alignment: WrapAlignment.center,
                               children: [
-                                Text('Already have an account? '),
-                                Text(
-                                  'Log In',
-                                  style: TextStyle(
-                                    color: purple,
-                                    fontWeight: FontWeight.bold,
+                                const Text('Already have an account? '),
+                                GestureDetector(
+                                  onTap: () {
+                                    Navigator.pop(context);
+                                  },
+                                  child: const Text(
+                                    'Log In',
+                                    style: TextStyle(
+                                      color: purple,
+                                      fontWeight: FontWeight.bold,
+                                    ),
                                   ),
                                 ),
                               ],
                             ),
+                          
                           ],
                         ),
                       ),
@@ -227,11 +307,13 @@ class SignupScreen extends StatelessWidget {
   }
 //--Fonction de création des champs de saisie
     static Widget _field(
-      String hint,
-      String icon, {
-      bool password = false,
-    }) {
+    String hint,
+    String icon, {
+    bool password = false,
+    required TextEditingController controller,
+  }) {
     return TextField(
+      controller: controller,
       obscureText: password,
       decoration: InputDecoration(
         hintText: hint,
@@ -256,12 +338,12 @@ class SignupScreen extends StatelessWidget {
     );
   }
 
-  static Widget _button(String text) {
+  Widget _button(String text) {
     return SizedBox(
       width: 182,
       height: 40,
       child: ElevatedButton(
-        onPressed: () {},
+        onPressed: isRegistering ? null : handleRegister,
         style: ElevatedButton.styleFrom(
           backgroundColor: purple,
           foregroundColor: Colors.white,

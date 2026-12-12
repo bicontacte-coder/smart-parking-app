@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:smart_parking_app/data/services/auth_service.dart';
 import 'main_navigation_screen.dart';
+import 'signup_screen.dart';
 
 class SigninScreen extends StatefulWidget {
   const SigninScreen({super.key});
@@ -183,16 +184,26 @@ class _SigninScreenState extends State<SigninScreen> {
                             ),
 
                             const SizedBox(height: 25),
-                            //------------------------- Lien vers Sign Up
-                            const Wrap(
+//------------------------- Lien vers Sign Up
+                            Wrap(
                               alignment: WrapAlignment.center,
                               children: [
-                                Text("Don't have an account? "),
-                                Text(
-                                  'Sign Up',
-                                  style: TextStyle(
-                                    color: SigninScreen.purple,
-                                    fontWeight: FontWeight.bold,
+                                const Text("Don't have an account? "),
+                                GestureDetector(
+                                  onTap: () {
+                                    Navigator.push(
+                                      context,
+                                      MaterialPageRoute(
+                                        builder: (_) => const SignupScreen(),
+                                      ),
+                                    );
+                                  },
+                                  child: const Text(
+                                    'Sign Up',
+                                    style: TextStyle(
+                                      color: SigninScreen.purple,
+                                      fontWeight: FontWeight.bold,
+                                    ),
                                   ),
                                 ),
                               ],
