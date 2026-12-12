@@ -14,10 +14,13 @@ fs.mkdirSync(cacheDir, { recursive: true });
 
 // Fetch parking data from Overpass API
 export async function getParkings(lat, lon) {
+    const localFile = path.join(__dirname, "parkings_morocco.json");
+    if (fs.existsSync(localFile)) {
+      return JSON.parse(fs.readFileSync(localFile, "utf8"));
+    }
   // Round coordinates to reduce cache files
   const latitude = lat.toFixed(2);
   const longitude = lon.toFixed(2);
-
   // Generate cache file path
   const file = path.join(cacheDir, `${latitude}_${longitude}.json`);
 
