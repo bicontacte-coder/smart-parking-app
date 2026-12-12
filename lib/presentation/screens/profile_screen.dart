@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:smart_parking_app/data/services/profile_service.dart';
 import 'package:smart_parking_app/data/services/auth_service.dart';
-import 'package:smart_parking_app/presentation/screens/signin_screen.dart';
+import 'main_navigation_screen.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
@@ -109,7 +109,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
     Navigator.pushAndRemoveUntil(
       context,
-      MaterialPageRoute(builder: (_) => const SigninScreen()),
+      MaterialPageRoute(
+        builder: (_) => const MainNavigationScreen(initialIndex: 3),
+      ),
       (route) => false,
     );
   }

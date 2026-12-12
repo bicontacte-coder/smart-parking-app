@@ -14,7 +14,25 @@ class ApiService {
   // Retrieve Saved JWT
   static Future<String?> getToken() async {
     final prefs = await SharedPreferences.getInstance();
-    return prefs.getString('auth_token');
+    final token = prefs.getString('auth_token');
+    if (token == null || token.isEmpty) return null;
+    try {
+      final parts = token.split('.');
+      if (parts.length != 3) return null;
+      final payload = jsonDecode(
+        utf8.decode(
+          base64Url.decode(base64Url.normalize(parts[1])),
+        ),
+      );
+      final exp = payload['exp'];
+      if (exp is! num ||
+          DateTime.now().millisecondsSinceEpoch >= exp * 1000) {
+        return null;
+      }
+      return token;
+    } catch (_) {
+      return null;
+    }
   }
 
   // Remove JWT on logout

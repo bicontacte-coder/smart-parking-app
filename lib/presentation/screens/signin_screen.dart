@@ -216,96 +216,92 @@ class _SigninScreenState extends State<SigninScreen> {
                 ),
               ),
 
-              //*--------------- Bottom Navigator Bar -----------
-              Positioned(
-                bottom: 12,
-                left: 0,
-                right: 0,
-                child: Container(
-                  margin: EdgeInsets.only(bottom: 12),
-                  height: 65,
-                  decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.3),
-                    borderRadius: BorderRadius.circular(35),
-                  ),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceAround,
-                    children: [
-                      //--------------------- Profil Button
-                      Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Container(
-                            width: 55,
-                            height: 30,
-                            decoration: BoxDecoration(
-                              color: Color(0xFF5100F5),
-                              borderRadius: BorderRadius.circular(10),
-                            ),
-                            child: Center(
-                              child: SvgPicture.asset(
-                                'assets/profile_icon.svg',
-                                width: 24,
-                                height: 24,
-                              ),
-                            ),
-                          ),
-                          Text(
-                            'Profile',
-                            style: TextStyle(color: Color(0xFF5100F5)),
-                          ),
-                        ],
+//*--------------- Bottom Navigator Bar -----------
+                    Container(
+                      margin: const EdgeInsets.only(bottom: 12),
+                      height: 65,
+                      decoration: BoxDecoration(
+                        color: Colors.white.withValues(alpha: 0.3),
+                        borderRadius: BorderRadius.circular(35),
                       ),
-                      //--------------------- History Button
-                      Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          SvgPicture.asset(
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceAround,
+                        children: List.generate(4, (index) {
+                          final icons = [
+                            'assets/profile_icon.svg',
                             'assets/history_icon.svg',
-                            width: 24,
-                            height: 24,
-                          ),
-                          Text(
-                            'History',
-                            style: TextStyle(color: Colors.white),
-                          ),
-                        ],
-                      ),
-                      //--------------------- My Booking Button
-                      Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          SvgPicture.asset(
                             'assets/booking_icon.svg',
-                            width: 24,
-                            height: 24,
-                          ),
-                          Text(
-                            'My Booking',
-                            style: TextStyle(color: Colors.white),
-                          ),
-                        ],
-                      ),
-                      //--------------------- Explore Button
-                      Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          SvgPicture.asset(
                             'assets/explore_icon.svg',
-                            width: 24,
-                            height: 24,
-                          ),
-                          Text(
+                          ];
+                          final labels = [
+                            'Profile',
+                            'History',
+                            'My Booking',
                             'Explore',
-                            style: TextStyle(color: Colors.white),
-                          ),
-                        ],
+                          ];
+                          final selected = index == 0;
+                          return GestureDetector(
+                            behavior: HitTestBehavior.opaque,
+                            onTap: () {
+                              // Profile
+                              if (index == 0) return;
+                              // Explore
+                              if (index == 3) {
+                                Navigator.pushAndRemoveUntil(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (_) => const MainNavigationScreen(
+                                      initialIndex: 3,
+                                    ),
+                                  ),
+                                  (route) => false,
+                                );
+                                return;
+                              }
+                              // History et My Booking
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                const SnackBar(
+                                  content: Text('Please log in to access this page.'),
+                                ),
+                              );
+                            },
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Container(
+                                  width: 55,
+                                  height: 30,
+                                  decoration: BoxDecoration(
+                                    color: selected
+                                        ? const Color(0xFF5100F5)
+                                        : Colors.transparent,
+                                    borderRadius: BorderRadius.circular(10),
+                                  ),
+                                  child: Center(
+                                    child: SvgPicture.asset(
+                                      icons[index],
+                                      width: 24,
+                                      height: 24,
+                                    ),
+                                  ),
+                                ),
+                                Text(
+                                  labels[index],
+                                  style: TextStyle(
+                                    color: selected
+                                        ? const Color(0xFF5100F5)
+                                        : Colors.white,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          );
+                        }),
                       ),
-                    ],
-                  ),
-                ),
-              ),
-              //*------------------------------------------------
+                    ),
+//*------------------------------------------------
+
+
             ],
           ),
         ),

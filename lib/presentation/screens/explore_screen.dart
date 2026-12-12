@@ -10,6 +10,8 @@ import 'dart:async';
 import 'package:web_socket_channel/web_socket_channel.dart';
 import 'select_parking_spot_screen.dart';
 import '../../core/constants/api_constants.dart';
+import '../../data/services/api.services.dart';
+import 'signin_screen.dart';
 
 class ExploreScreen extends StatefulWidget {
   final VoidCallback? onReady;
@@ -368,7 +370,41 @@ void initState() {
                                 bottom: 12,
                                 left: 10,
                                 child: GestureDetector(
-                                  onTap: () {
+                                  onTap: () async {
+                                    final token = await ApiService.getToken();
+                                    if (!context.mounted) return;
+                                    // Verification de l'authentification
+                                    if (token == null || token.isEmpty) {
+                                      final login = await showDialog<bool>(
+                                        context: context,
+                                        builder: (dialogContext) => AlertDialog(
+                                          title: const Text('Authentication required'),
+                                          content: const Text(
+                                            'Please log in or create an account to book a parking spot.',
+                                          ),
+                                          actions: [
+                                            TextButton(
+                                              onPressed: () => Navigator.pop(dialogContext, false),
+                                              child: const Text('Cancel'),
+                                            ),
+                                            TextButton(
+                                              onPressed: () => Navigator.pop(dialogContext, true),
+                                              child: const Text('Log In'),
+                                            ),
+                                          ],
+                                        ),
+                                      );
+                                      if (login == true && context.mounted) {
+                                        Navigator.pushReplacement(
+                                          context,
+                                          MaterialPageRoute(
+                                            builder: (_) => const SigninScreen(),
+                                          ),
+                                        );
+                                      }
+                                      return;
+                                    }
+                                    // Navigation vers la reservation
                                     Navigator.push(
                                       context,
                                       MaterialPageRoute(

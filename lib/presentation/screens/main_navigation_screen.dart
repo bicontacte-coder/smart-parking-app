@@ -7,6 +7,8 @@ import 'explore_screen.dart';
 import 'history_screen.dart';
 import 'profile_screen.dart';
 import 'booking_screen.dart';
+import '../../data/services/api.services.dart';
+import 'signin_screen.dart';
 
 
 class MainNavigationScreen extends StatefulWidget {
@@ -49,7 +51,6 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
     return Scaffold(
       // Permet au contenu de s'étendre derrière certaines zones transparentes
       extendBody: true,
-
       // Affiche la page correspondant à selectedIndex
       // IndexedStack conserve l'état des pages lorsqu'on change d'onglet
       body: IndexedStack(
@@ -67,30 +68,37 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
             ExploreScreen(onReady: widget.onReady),
           ],
         ),
-
       // Barre de navigation commune aux quatre pages
       bottomNavigationBar: Container(
         margin: const EdgeInsets.all(12),
         height: 65,
-
         decoration: BoxDecoration(
           color: const Color(0xFFBBA0D8).withValues(alpha: 0.85),
           borderRadius: BorderRadius.circular(35),
         ),
-
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceAround,
-
           // Création des quatre éléments de navigation
           children: List.generate(4, (index) {
-
             // Vérifie si cet élément est sélectionné
             bool selected = selectedIndex == index;
-
             return GestureDetector(
-
               // Change la page quand l'utilisateur clique sur un élément
-              onTap: () {
+              onTap: () async {
+                if (index != 3) {
+                  final token = await ApiService.getToken();
+                  if (!mounted) return;
+                  if (token == null || token.isEmpty) {
+                    Navigator.pushReplacement(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => const SigninScreen(),
+                      ),
+                    );
+                    return;
+                  }
+                }
+                if (!mounted) return;
                 setState(() {
                   selectedIndex = index;
                 });
