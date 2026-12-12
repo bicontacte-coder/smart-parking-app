@@ -5,9 +5,8 @@ import 'package:http/http.dart' as http;
 import '../../data/services/api.services.dart';
 import '../../domain/entities/booking_draft.dart';
 import '../../domain/entities/parking.dart';
-import 'booking_screen.dart';
+import 'main_navigation_screen.dart';
 import 'payment_status_screen.dart';
-import 'booking_screen.dart';
 
 class PaymentScreen extends StatefulWidget {
   final String? bookingId;
@@ -151,7 +150,7 @@ Future<void> confirmPayment() async {
         if (success || checkBooking) {
           navigator.pushAndRemoveUntil(
             MaterialPageRoute(
-              builder: (_) => const BookingScreen(),
+              builder: (_) => const MainNavigationScreen(initialIndex: 2),
             ),
             (route) => route.isFirst,
           );

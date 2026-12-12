@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:smart_parking_app/data/services/auth_service.dart';
-import 'package:smart_parking_app/presentation/screens/history_screen.dart';
+import 'main_navigation_screen.dart';
 
 class SigninScreen extends StatefulWidget {
   const SigninScreen({super.key});
@@ -49,7 +49,7 @@ class _SigninScreenState extends State<SigninScreen> {
       // Open History after succesful login
       Navigator.pushReplacement(
         context,
-        MaterialPageRoute(builder: (_) => const HistoryScreen()),
+        MaterialPageRoute(builder: (_) => const MainNavigationScreen()),
       );
     } catch (error) {
       if (!mounted) return;

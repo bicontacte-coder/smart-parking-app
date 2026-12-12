@@ -228,7 +228,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
       ),
 
       // Bottom Navigation: unchanged.
-      bottomNavigationBar: _bottomBar(),
+      
     );
   }
 }

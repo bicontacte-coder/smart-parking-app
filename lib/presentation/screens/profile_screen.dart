@@ -391,7 +391,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         ),
       ),
       //--- Bottom Navigator Bar
-      bottomNavigationBar: _bottomBar(),
+      
     );
   }
 }

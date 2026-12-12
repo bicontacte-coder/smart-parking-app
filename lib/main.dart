@@ -9,5 +9,8 @@ import 'presentation/screens/payment_screen.dart';
 import 'presentation/screens/signin_screen.dart';
 
 void main() {
-  runApp(MaterialApp(home: const ProfileScreen()));
+      runApp(const MaterialApp(
+      debugShowCheckedModeBanner: false,
+      home: SigninScreen(),
+      ));
 }
