@@ -9,6 +9,7 @@ import 'package:http/http.dart' as http;
 import 'dart:async';
 import 'package:web_socket_channel/web_socket_channel.dart';
 import 'select_parking_spot_screen.dart';
+import '../../core/constants/api_constants.dart';
 
 class ExploreScreen extends StatefulWidget {
   final VoidCallback? onReady;
@@ -30,7 +31,7 @@ StreamSubscription? parkingSubscription;
 // Real-time parking updates
 void connectWebSocket() {
   parkingChannel = WebSocketChannel.connect(
-    Uri.parse('ws://10.0.2.2:3000/ws'),
+    Uri.parse(ApiConstants.wsUrl),
   );
   parkingSubscription = parkingChannel!.stream.listen((message) {
     if (!mounted) return;
@@ -57,7 +58,7 @@ Future<void> getParkings(double lat, double lon) async {
   try {
     final response = await http.get(
       Uri.parse(
-        'http://10.0.2.2:3000/api/parkings?lat=$lat&lon=$lon',
+        '${ApiConstants.baseUrl}/parkings?lat=$lat&lon=$lon',
       ),
     );
     if (response.statusCode == 200) {

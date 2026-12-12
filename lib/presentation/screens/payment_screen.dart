@@ -7,6 +7,7 @@ import '../../domain/entities/booking_draft.dart';
 import '../../domain/entities/parking.dart';
 import 'main_navigation_screen.dart';
 import 'payment_status_screen.dart';
+import '../../core/constants/api_constants.dart';
 
 class PaymentScreen extends StatefulWidget {
   final String? bookingId;
@@ -178,7 +179,7 @@ Future<void> confirmPayment() async {
     //---------- Création de la réservation temporaire
     if (bookingId.isEmpty) {
       final bookingResponse = await http.post(
-        Uri.parse('http://10.0.2.2:3000/api/bookings'),
+        Uri.parse('${ApiConstants.baseUrl}/bookings'),
         headers: {
           'Content-Type': 'application/json',
           'Authorization': 'Bearer $token',
@@ -206,7 +207,7 @@ Future<void> confirmPayment() async {
 
     //---------- Paiement simulé
     final response = await http.post(
-      Uri.parse('http://10.0.2.2:3000/api/payments'),
+      Uri.parse('${ApiConstants.baseUrl}/payments'),
       headers: {
         'Content-Type': 'application/json',
         'Authorization': 'Bearer $token',

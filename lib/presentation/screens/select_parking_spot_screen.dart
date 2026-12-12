@@ -8,6 +8,7 @@ import 'package:http/http.dart' as http;
 import 'package:web_socket_channel/web_socket_channel.dart';
 import 'payment_screen.dart';
 import '../../domain/entities/booking_draft.dart';
+import '../../core/constants/api_constants.dart';
 
 class SelectParkingSpotScreen extends StatefulWidget {
   final Parking parking;
@@ -98,7 +99,7 @@ void updateSpots(List data) {
 Future<void> loadSpots() async {
   try {
     final response = await http.get(
-      Uri.parse('http://10.0.2.2:3000/api/parkings/${parking.id}/spots'),
+      Uri.parse('${ApiConstants.baseUrl}/parkings/${parking.id}/spots'),
     );
     if (response.statusCode == 200) {
       updateSpots(jsonDecode(response.body));
@@ -112,7 +113,7 @@ Future<void> loadSpots() async {
 // Receive real-time updates
 void connectWebSocket() {
   parkingChannel = WebSocketChannel.connect(
-    Uri.parse('ws://10.0.2.2:3000/ws'),
+    Uri.parse(ApiConstants.wsUrl),
   );
   parkingSubscription = parkingChannel!.stream.listen((message) {
     final data = jsonDecode(message);

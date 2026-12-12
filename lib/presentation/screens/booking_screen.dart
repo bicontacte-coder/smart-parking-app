@@ -11,6 +11,7 @@ import 'dart:async';
 import 'find_my_spot_screen.dart';
 import '../../domain/entities/parking_spot.dart';
 import '../../data/services/api.services.dart';
+import '../../core/constants/api_constants.dart';
 
 class BookingScreen extends StatefulWidget {
   const BookingScreen({super.key});
@@ -45,7 +46,7 @@ Future<void> cancelBooking() async {
     }
     final response = await http.patch(
       Uri.parse(
-        'http://10.0.2.2:3000/api/bookings/$currentBookingId/cancel',
+        '${ApiConstants.baseUrl}/bookings/$currentBookingId/cancel',
       ),
       headers: {'Authorization': 'Bearer $token'},
     );
@@ -87,7 +88,7 @@ Future<void> loadCurrentBooking() async {
     // Récupération des places du parking
     final spotsResponse = await http.get(
       Uri.parse(
-        'http://10.0.2.2:3000/api/parkings/${data['parking_id']}/spots',
+        '${ApiConstants.baseUrl}/parkings/${data['parking_id']}/spots',
       ),
     );
     if (spotsResponse.statusCode != 200) {
