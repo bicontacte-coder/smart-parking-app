@@ -211,11 +211,7 @@ Future<void> handleRegister() async {
                 ),
               ),
 //*--------------- Bottom Navigator Bar -----------
-Positioned(
-  bottom: 12,
-  left: 0,
-  right: 0,
-  child: Container(
+SizedBox(width: double.infinity, child: Container(
     margin: const EdgeInsets.only(bottom: 12),
     height: 65,
     decoration: BoxDecoration(
@@ -243,7 +239,7 @@ Positioned(
           onTap: () {
             // Profile
             if (index == 0) return;
-            // Accès à Explore en mode visiteur
+            // AccÃ¨s Ã  Explore en mode visiteur
             if (index == 3) {
               Navigator.pushAndRemoveUntil(
                 context,
@@ -256,7 +252,7 @@ Positioned(
               );
               return;
             }
-            // Accès réservé aux utilisateurs connectés
+            // AccÃ¨s rÃ©servÃ© aux utilisateurs connectÃ©s
             ScaffoldMessenger.of(context).showSnackBar(
               const SnackBar(
                 content: Text(
@@ -307,7 +303,7 @@ Positioned(
       ),
     );
   }
-//--Fonction de création des champs de saisie
+//--Fonction de crÃ©ation des champs de saisie
     static Widget _field(
     String hint,
     String icon, {
