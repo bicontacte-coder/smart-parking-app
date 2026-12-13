@@ -281,6 +281,8 @@ void initState() {
                                 right: 10,
                                 child: Text(
                                   selectedParking!.name,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
                                   style: TextStyle(
                                     fontSize: 16,
                                     fontWeight: FontWeight.bold,
@@ -307,6 +309,8 @@ void initState() {
                                     Flexible(
                                       child: Text(
                                         selectedParking!.address,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
                                         style: TextStyle(fontSize: 12),
                                       ),
                                     ),
@@ -404,6 +408,43 @@ void initState() {
                                       }
                                       return;
                                     }
+                                  // Vérification de la réservation active
+                                  try {
+                                    final response = await ApiService.get(
+                                      '/bookings/current',
+                                      authenticated: true,
+                                    );
+                                    if (!context.mounted) return;
+                                    if (response['data'] != null) {
+                                      await showDialog<void>(
+                                        context: context,
+                                        builder: (dialogContext) => AlertDialog(
+                                          title: const Text('Active booking'),
+                                          content: const Text(
+                                            'You already have an active booking.',
+                                          ),
+                                          actions: [
+                                            TextButton(
+                                              onPressed: () => Navigator.pop(dialogContext),
+                                              child: const Text('OK'),
+                                            ),
+                                          ],
+                                        ),
+                                      );
+                                      return;
+                                    }
+                                  } catch (e) {
+                                    if (!context.mounted) return;
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      const SnackBar(
+                                        content: Text('Unable to verify your booking. Please try again.'),
+                                      ),
+                                    );
+                                    return;
+                                  }
+                                  if (!context.mounted || selectedParking == null) return;
+
+
                                     // Navigation vers la reservation
                                     Navigator.push(
                                       context,

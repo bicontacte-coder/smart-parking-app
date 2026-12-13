@@ -31,6 +31,7 @@ class _BookingScreenState extends State<BookingScreen> {
     StreamSubscription<Position>? positionSubscription;
     Booking? currentBooking;
     String? currentBookingId;
+    Timer? bookingExpiryTimer;
     bool isCancelling = false;
     bool isLoadingBooking = true;
     String? bookingError;
@@ -54,6 +55,7 @@ Future<void> cancelBooking() async {
     if (response.statusCode != 200) {
       throw Exception(body['message']);
     }
+    bookingExpiryTimer?.cancel();
     await positionSubscription?.cancel();
     if (!mounted) return;
     setState(() {
@@ -72,7 +74,7 @@ Future<void> cancelBooking() async {
 }
 
 
-//-- Récupération de la réservation active
+//-- RÃ©cupÃ©ration de la rÃ©servation active
 Future<void> loadCurrentBooking() async {
   try {
     final response = await ApiService.get(
@@ -85,7 +87,7 @@ Future<void> loadCurrentBooking() async {
       setState(() => isLoadingBooking = false);
       return;
     }
-    // Récupération des places du parking
+    // RÃ©cupÃ©ration des places du parking
     final spotsResponse = await http.get(
       Uri.parse(
         '${ApiConstants.baseUrl}/parkings/${data['parking_id']}/spots',
@@ -120,8 +122,26 @@ Future<void> loadCurrentBooking() async {
         totalPrice: double.parse(data['total_price'].toString()),
       );
       isLoadingBooking = false;
+});
+
+// Fin automatique de la rÃ©servation
+final endTime = DateTime.parse(data['end_time'].toString());
+final remaining = endTime.difference(DateTime.now());
+bookingExpiryTimer?.cancel();
+bookingExpiryTimer = Timer(
+  remaining.isNegative ? Duration.zero : remaining,
+  () {
+    if (!mounted) return;
+    positionSubscription?.cancel();
+    positionSubscription = null;
+    setState(() {
+      currentBooking = null;
+      currentBookingId = null;
+      routePoints.clear();
     });
-  } catch (e) {
+  },
+);
+} catch (e) {
     if (!mounted) return;
     setState(() {
       bookingError = e.toString();
@@ -283,6 +303,7 @@ void startTracking() {
 //--Stop GPS Tracking
   @override
   void dispose() {
+    bookingExpiryTimer?.cancel();
     positionSubscription?.cancel();
     super.dispose();
   }

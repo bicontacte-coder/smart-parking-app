@@ -103,12 +103,12 @@ class HistoryCard extends StatelessWidget {
                       style: TextStyle(fontSize: 14, color: statusColor),
                     ),
 
-                    SizedBox(width: 8),
+                    SizedBox(width: 5),
 
                     Text(
                       date,
                       style: const TextStyle(
-                        fontSize: 16,
+                        fontSize: 14,
                         color: Color(0xFF712DF5),
                       ),
                     ),

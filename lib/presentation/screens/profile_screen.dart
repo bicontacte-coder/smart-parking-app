@@ -237,7 +237,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
                         Container(
                           width: double.infinity,
-                          height: 200,
+                          height: 210,
                           padding: const EdgeInsets.all(15),
                           decoration: BoxDecoration(
                             color: Colors.white,
