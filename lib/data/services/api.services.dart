@@ -4,11 +4,43 @@ import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:smart_parking_app/core/constants/api_constants.dart';
 
+class SessionExpiredException implements Exception {
+  const SessionExpiredException();
+}
+
 class ApiService {
+  static void Function()? onSessionExpired;
+  static bool _redirecting = false;
+
+  static Future<String> requireToken() async {
+    final token = await getToken();
+    if (token != null) return token;
+    await expireSession();
+    throw const SessionExpiredException();
+  }
+
+  static Future<void> expireSession() async {
+    if (_redirecting) return;
+    _redirecting = true;
+    await removeToken();
+    onSessionExpired?.call();
+  }
+
+  static Future<void> rejectUnauthorized(
+    http.Response response, String token,
+  ) async {
+    if (response.statusCode != 401) return;
+    final prefs = await SharedPreferences.getInstance();
+    if (prefs.getString('auth_token') == token) {
+      await expireSession();
+    }
+    throw const SessionExpiredException();
+  }
   // Save JWT after successful login
   static Future<void> saveToken(String token) async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString('auth_token', token);
+    _redirecting = false;
   }
 
   // Retrieve Saved JWT
@@ -49,12 +81,9 @@ class ApiService {
   }) async {
     final headers = <String, String>{'Content-Type': 'application/json'};
 
-    if (authenticated) {
-      final token = await getToken();
-
-      if (token != null) {
-        headers['authorization'] = 'Bearer $token';
-      }
+    final token = authenticated ? await requireToken() : null;
+    if (token != null) {
+      headers['authorization'] = 'Bearer $token';
     }
 
     final response = await http.post(
@@ -63,6 +92,7 @@ class ApiService {
       body: jsonEncode(body),
     );
 
+    if (token != null) await rejectUnauthorized(response, token);
     return _handleResponse(response);
   }
 
@@ -73,12 +103,9 @@ class ApiService {
   }) async {
     final headers = <String, String>{};
 
-    if (authenticated) {
-      final token = await getToken();
-
-      if (token != null) {
-        headers['authorization'] = 'Bearer $token';
-      }
+    final token = authenticated ? await requireToken() : null;
+    if (token != null) {
+      headers['authorization'] = 'Bearer $token';
     }
 
     final response = await http.get(
@@ -86,6 +113,7 @@ class ApiService {
       headers: headers,
     );
 
+    if (token != null) await rejectUnauthorized(response, token);
     return _handleResponse(response);
   }
 
@@ -112,12 +140,9 @@ class ApiService {
   }) async {
     final headers = <String, String>{'Content-Type': 'application/json'};
 
-    if (authenticated) {
-      final token = await getToken();
-
-      if (token != null) {
-        headers['authorization'] = 'Bearer $token';
-      }
+    final token = authenticated ? await requireToken() : null;
+    if (token != null) {
+      headers['authorization'] = 'Bearer $token';
     }
 
     final response = await http.patch(
@@ -126,6 +151,7 @@ class ApiService {
       body: jsonEncode(body),
     );
 
+    if (token != null) await rejectUnauthorized(response, token);
     return _handleResponse(response);
   }
 }

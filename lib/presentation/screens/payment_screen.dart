@@ -30,7 +30,7 @@ class PaymentScreen extends StatefulWidget {
 class _PaymentScreenState extends State<PaymentScreen> {
   // Temporary fallback values for manual testing before auth/booking wiring.
   static const String _manualBookingId = '';
-  static const String _manualToken = '';
+
 
 //-BookingDraft de test
   late BookingDraft bookingDraft =
@@ -101,20 +101,7 @@ void _replaceLoadingWithStatus({
     return _manualBookingId;
   }
 
-  Future<String> _resolveToken() async {
-    final args = ModalRoute.of(context)?.settings.arguments;
-    if (widget.token != null && widget.token!.isNotEmpty) {
-      return widget.token!;
-    }
-    if (args is Map && args['token'] is String) {
-      return args['token'] as String;
-    }
-    final sessionToken = await ApiService.getToken();
-    if (sessionToken != null && sessionToken.isNotEmpty) {
-      return sessionToken;
-    }
-    return _manualToken;
-  }
+  Future<String> _resolveToken() => ApiService.requireToken();
 
 //------Calcul du prix total
   double calculateTotalPrice() {
@@ -190,6 +177,7 @@ Future<void> confirmPayment() async {
         }),
       );
 
+      await ApiService.rejectUnauthorized(bookingResponse, token);
       final bookingData = jsonDecode(bookingResponse.body);
       if (!mounted) return;
 
@@ -218,6 +206,7 @@ Future<void> confirmPayment() async {
       }),
     );
 
+    await ApiService.rejectUnauthorized(response, token);
     final body = jsonDecode(response.body) as Map<String, dynamic>;
     if (!mounted) return;
 
@@ -232,6 +221,8 @@ Future<void> confirmPayment() async {
           : body['message'] ?? 'Payment could not be completed.',
       checkBooking: response.statusCode >= 500,
     );
+  } on SessionExpiredException {
+    return;
   } catch (_) {
     if (!mounted) return;
     await showResult(

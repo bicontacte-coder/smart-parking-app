@@ -41,16 +41,14 @@ Future<void> cancelBooking() async {
   if (currentBookingId == null || isCancelling) return;
   setState(() => isCancelling = true);
   try {
-    final token = await ApiService.getToken();
-    if (token == null) {
-      throw Exception('Session expired');
-    }
+    final token = await ApiService.requireToken();
     final response = await http.patch(
       Uri.parse(
         '${ApiConstants.baseUrl}/bookings/$currentBookingId/cancel',
       ),
       headers: {'Authorization': 'Bearer $token'},
     );
+    await ApiService.rejectUnauthorized(response, token);
     final body = jsonDecode(response.body);
     if (response.statusCode != 200) {
       throw Exception(body['message']);
